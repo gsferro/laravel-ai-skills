@@ -108,6 +108,77 @@ Cenário: [CT-01] total exato
         self.assert_exit(result, 1)
         self.assertIn("RQ-01 sem CT", result.stdout)
 
+    @unittest.skipUnless(os.name == "nt" and os.environ.get("SKILLS_SYMFONY_AUTOLOAD"),
+                         "Windows e SKILLS_SYMFONY_AUTOLOAD=<projeto>/vendor/autoload.php (Symfony Process)")
+    def test_pestw_relays_symfony_arguments(self):
+        # issue #1: relançado pelo Symfony Process, o %* reinterpretava o filtro do pest-plugin-mutate
+        # (--filter="A|B", com aspas literais) e o | virava pipe: exit 255 e mutante contado como morto.
+        self.write("vendor/pestphp/pest/bin/pest",
+                   "<?php echo 'ARGV=' . json_encode(array_slice($argv, 1)) . PHP_EOL;"
+                   " exit((int) (getenv('PESTW_TESTE_EXIT') ?: 0));\n")
+        launcher = ROOT / ".ai/skills/feature-wiki/scripts/pestw.cmd"
+        args = ['--filter="LimiteTest::(.*)it.a|LimiteTest::(.*)it.b"', "--bail", "a&b", "a^b",
+                "%PATH%", "!PATH!", "a b", 'a"b', "", "fim\\"]
+        self.write("probe.php", "<?php require getenv('SKILLS_SYMFONY_AUTOLOAD');\n"
+                   "$p = new Symfony\\Component\\Process\\Process(array_merge([getenv('PESTW')], json_decode(getenv('ARGS'), true)));\n"
+                   "$code = $p->run(); echo 'EXIT=' . $code . PHP_EOL . $p->getOutput() . $p->getErrorOutput();\n")
+        for exit_code in ("0", "7"):
+            with self.subTest(exit_code=exit_code):
+                env = dict(os.environ, PESTW=str(launcher), ARGS=json.dumps(args), PESTW_TESTE_EXIT=exit_code)
+                result = subprocess.run(["php", "probe.php"], cwd=self.work, env=env, text=True,
+                                        encoding="utf-8", errors="replace", capture_output=True, timeout=60)
+                self.assertIn("EXIT=" + exit_code, result.stdout, result.stdout + result.stderr)
+                linha = next((l for l in result.stdout.splitlines() if l.startswith("ARGV=")), None)
+                self.assertIsNotNone(linha, result.stdout)
+                self.assertEqual(json.loads(linha[5:]), args)
+
+    def citation_fixture(self, citation, line):
+        self.write("tests/Feature/PedidoTest.php", "<?php\n\n" + line + "\n")
+        self.write("wikis/specs/feature/demo/03-progresso.md", "# Progresso\n\n- " + citation + "\n")
+        return self.script("feature-wiki", "citacoes.sh", self.wiki)
+
+    def test_citation_symbol_inside_other_word_fails(self):
+        # issue #2: `it` casava em `with`, `str_starts_with` e `Substituicao`
+        for line in ("    ->with('pedido')", "    expect(str_starts_with($a, 'b'));", "    $s = new Substituicao();"):
+            with self.subTest(line=line):
+                result = self.citation_fixture("tests/Feature/PedidoTest.php:it:3", line)
+                self.assert_exit(result, 1)
+                self.assertIn('símbolo "it" não está na linha 3', result.stdout)
+
+    def test_citation_it_and_test_need_the_call(self):
+        for symbol, line, code in (("it", "it('aprova o pedido', function () {", 0),
+                                   ("it", "    it ('aprova', fn () => true);", 0),
+                                   ("test", "test('aprova o pedido', function () {", 0),
+                                   ("it", "// it aprova o pedido", 1),
+                                   ("test", "    $this->test = 1;", 1),
+                                   ("test()", "    public function test(): void", 0),
+                                   ("it()", "    public static function it(): self", 0)):
+            with self.subTest(symbol=symbol, line=line):
+                self.assert_exit(self.citation_fixture(f"tests/Feature/PedidoTest.php:{symbol}:3", line), code)
+
+    def test_citation_by_test_id(self):
+        line = "it('[CT-007] recusa pedido sem centro de custo', function () {"
+        self.assert_exit(self.citation_fixture("tests/Feature/PedidoTest.php:'[CT-007]':3", line), 0)
+        result = self.citation_fixture("tests/Feature/PedidoTest.php:'[CT-00]':3", line)
+        self.assert_exit(result, 1)
+        for other in ("it('✅[CT-007] recusa', function () {", "it('[CT-007]recusa', function () {"):
+            with self.subTest(line=other):
+                self.assert_exit(self.citation_fixture("tests/Feature/PedidoTest.php:'[CT-007]':3", other), 0)
+
+    def test_citation_whole_identifier(self):
+        for citation, line, code in (
+                ("tests/Feature/PedidoTest.php:aprovar():3", "    public function aprovar(): void", 0),
+                ("tests/Feature/PedidoTest.php:aprovar():3", "    public function aprovarTudo(): void", 1),
+                ("tests/Feature/PedidoTest.php:$status:3", "    protected $status = 'novo';", 0),
+                ("tests/Feature/PedidoTest.php:$status:3", "    protected $statusAnterior = 'novo';", 1),
+                ("tests/Feature/PedidoTest.php:$status:3", '    return "prefixo$status";', 0),
+                ("tests/Feature/PedidoTest.php:'autenticacao':3", "    'autenticacao' => [", 0),
+                ("tests/Feature/PedidoTest.php:'autent':3", "    'autenticacao' => [", 1),
+                ("tests/Feature/PedidoTest.php:LIMITE:3", "    const LIMITE = 10;", 0),
+                ("tests/Feature/PedidoTest.php:LIMITE:3", "    const LIMITE_MAXIMO = 10;", 1)):
+            with self.subTest(citation=citation, line=line):
+                self.assert_exit(self.citation_fixture(citation, line), code)
+
     def manual_fixture(self, decision="sim", expected="O total exibido é 10", origin="RQ-01, P-01, CT-01, CT-B01"):
         self.write("wikis/specs/feature/demo/00-requisito.md", """# Requisito
 ## Decomposição em Cláusulas

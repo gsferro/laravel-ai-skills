@@ -46,6 +46,18 @@ Vindo de Pest 4: `"pestphp/pest": "^5.0"` no `composer.json` + todos os plugins 
   sobreviventes é o que vale. `--path=` é o filtro verificado; `--class=` é o fallback se a versão
   instalada do Pest não aceitar `--path`
 
+- **Até a `feature-wiki` 4.2.1, o `pestw.cmd` também dava score falso com 2+ testes cobridores.**
+  O plugin relança cada mutante com `--filter="A::(.*)x|A::(.*)y"` (aspas literais no argumento); o
+  `%*` do lançador fazia o `cmd` reinterpretar a linha, o `|` virava pipe e o subprocesso saía com 255
+  em ~0,2 s, contado como morto. Com um teste cobridor só, funcionava. Medido: 98,58 % pelo lançador
+  contra 57,09 % pelo arnês do gate numa classe real; numa fixture com dois testes fracos, 100 % contra
+  0 %. A 4.2.2 corrige o lançador (o PHP relê a linha do Symfony Process e relança sem passar pelo
+  `cmd`; detalhes no cabeçalho dele). Score medido com a 4.2.1 ou anterior, com mutantes de 2+
+  cobridores, não vale como prova: refazer.
+- **`untested` no relatório do plugin é sobrevivente**: o subprocesso rodou os testes cobridores e
+  todos passaram com o mutante. O score é `(tested + timeout) / total`; `untested` e `uncovered`
+  baixam o score e entram na lista de sobreviventes que a Verificação Final registra.
+
 ### TIA — Test Impact Analysis (`--tia`)
 
 Roda apenas os testes afetados pelo diff e replica o resultado em cache para o restante. Exige driver de cobertura (**PCOV ou Xdebug**) instalado.

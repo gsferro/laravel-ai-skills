@@ -8,11 +8,58 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); 
 
 | Skill | Versão | Tag |
 |---|---|---|
-| `feature-wiki` | 4.2.1 | `feature-wiki-v4.2.1` |
+| `feature-wiki` | 4.2.2 | `feature-wiki-v4.2.2` |
 | `feature-test-design` | 1.17.4 | `feature-test-design-v1.17.4` |
 | `feature-quality-gate` | 1.9.1 | `feature-quality-gate-v1.9.1` |
 | `requirement-to-rule` | 1.5.0 | `requirement-to-rule-v1.5.0` |
 | `feature-tickets` | 1.1.1 | `feature-tickets-v1.1.1` |
+
+## 2026-12-17 — feature-wiki 4.2.2 — citação por identificador e lançador do mutate
+
+### Corrigido
+
+- `scripts/citacoes.sh` ([#2](https://github.com/gsferro/laravel-ai-skills/issues/2)): o símbolo era
+  conferido por substring (`strpos`), e `arquivo:it:N` passava com `with`, `str_starts_with` ou
+  `Substituicao` na linha — dois ciclos do gate na wiki `diagramas-da-arquitetura` acharam 38 e 18
+  citações assim, e a correção "pelo símbolo mais próximo" escolhia essas linhas. Agora o símbolo
+  conta só como identificador inteiro (`aprovar` não casa em `aprovarTudo`, `$status` não casa em
+  `$statusAnterior`, `LIMITE` não casa em `LIMITE_MAXIMO`); `it` e `test` sem aspas exigem a linha
+  começando por `it(`/`test(` (ou a declaração `function test(`). `SKILL.md` e `references/citacoes-de-codigo.md` recomendam citar teste
+  pelo ID entre aspas (`arquivo:'[CT-nnn]':linha`).
+- `scripts/pestw.cmd` ([#1](https://github.com/gsferro/laravel-ai-skills/issues/1)): relançado pelo
+  Symfony Process, o `%*` fazia o `cmd` reinterpretar o filtro que o `pest-plugin-mutate` monta com
+  2+ testes cobridores (`--filter="A::(.*)x|A::(.*)y"`, aspas literais); o `|` virava pipe, o
+  subprocesso saía com 255 e o mutante contava como morto. Agora, nesse caminho, o PHP relê a linha
+  original (`CMDCMDLINE`), expande uma vez as variáveis do Symfony e relança por `proc_open` com
+  `bypass_shell`. Chamada direta (Git Bash, PowerShell, `cmd`) segue com `%*`.
+  `references/pest-5.md` registra a falha, que score medido antes com 2+ cobridores precisa ser
+  refeito e que `untested` é sobrevivente. A alternativa da issue (`auto_prepend_file` com cópia da
+  `MutationTest`) não foi necessária.
+
+### Validado
+
+- `citacoes.sh`: quatro regressões novas em `tests/run.py`. Três discriminam a correção (substring,
+  `it`/`test`, identificador inteiro): 9 subcasos vermelhos com o script anterior, verdes depois. A
+  quarta (citação pelo ID `'[CT-nnn]'`, inclusive colado a emoji ou texto) guarda compatibilidade e já
+  passava antes. A revisão do Codex sobre a primeira versão da correção achou três falsos negativos
+  (`function test(`, `"x$status"`, `✅[CT-007]`), que viraram subcasos e foram corrigidos.
+- `pestw.cmd`, investigado com o Codex e conferido pela sessão: com o Symfony Process 8.1.9 e o
+  `pest-plugin-mutate` 5.0.2 instalados no kit, o argumento real do plugin com dois cobridores saía 255
+  em 0,22 s pelo lançador antigo; o novo preserva `|`, `&`, `^`, `%`, `!`, espaços, aspas, argumento
+  vazio e o código de saída. Prova ponta a ponta numa fixture com dois testes fracos (score real 0 %):
+  lançador antigo 4/4 `tested`, 100 % em 0,26 s; novo 4/4 `untested`, 0 % em 3,07 s.
+  Regressão nova `test_pestw_relays_symfony_arguments`, vermelha com o lançador antigo (exit 255) e
+  verde com o novo; roda só no Windows com `SKILLS_SYMFONY_AUTOLOAD` apontando um `vendor/autoload.php`
+  com Symfony Process, e é pulada no CI Linux.
+
+### Não medido
+
+- O lançador novo reconhece o embrulho do Symfony Process pelo texto exato ` /V:ON /E:ON /D /C (`.
+  Outra versão do Symfony que mude esse texto cai no caminho direto (o `%*`, com a falha antiga); se
+  o texto bater mas o resto não, sai com 1 e mensagem no stderr. Nos dois casos o plugin conta o
+  mutante como morto, então score alto com Duration curta continua sendo o sinal a conferir. Não
+  rodou numa suíte Laravel completa, nem com `--parallel`.
+- A re-medição do score da wiki `diagramas-da-arquitetura` com o lançador novo não foi feita aqui.
 
 ## 2026-12-17 — documentação visual e site da coletânea
 

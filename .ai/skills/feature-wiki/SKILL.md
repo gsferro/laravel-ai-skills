@@ -6,7 +6,7 @@ license: MIT
 compatibility: >-
   Laravel com git, Bash e PHP; Boost MCP e Pest conforme versão instalada. Subagentes opcionais em qualquer host; sem contexto novo, independência não verificada. Claude usa Agent/hooks; Codex usa ferramentas expostas e perfis TOML. Ponytail/Caveman opcionais. Leia references/hosts-e-subagentes.md.
 metadata:
-  version: "4.2.1"
+  version: "4.2.2"
   requires: "feature-test-design>=1.17.0; feature-quality-gate>=1.9.1; laravel/boost>=2.4.12"
 ---
 
@@ -1288,6 +1288,8 @@ as duas classes de erro medidas, exemplos do formato e o que o `scripts/citacoes
 intervalo, `:{inicial}-{final}`. O símbolo (método, função, constante ou chave de array que a linha
 contém) sobrevive ao deslocamento e permite conferir sem abrir o arquivo. Path curto (`Login.php:172`)
 só depois do completo no mesmo documento. Citação sem símbolo não passa no step 5 nem no step 10.
+Teste se cita pelo ID entre aspas (`tests/Feature/XTest.php:'[CT-007]':42`), não por `it`: o símbolo
+conta só como identificador inteiro, e `it` identifica a chamada, não o teste.
 
 **Conferência mecânica** — `bash {skills}/feature-wiki/scripts/citacoes.sh {wiki}`, na raiz do
 projeto; toda linha de saída é uma citação a corrigir na fonte, nunca a apagar para "passar". O

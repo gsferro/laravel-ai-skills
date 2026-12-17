@@ -1,5 +1,19 @@
 # feature-wiki — Documentação Antes de Implementar
 
+## Correção 4.2.2 — citação por identificador e mutation score no Windows
+
+Duas falhas achadas no uso real (wiki `diagramas-da-arquitetura` do `filament-starter-kit-easy`):
+
+- **`citacoes.sh` aceitava o símbolo como pedaço de palavra** ([#2](https://github.com/gsferro/laravel-ai-skills/issues/2)):
+  `arquivo:it:N` passava se a linha N tivesse `with` ou `Substituicao`. Agora o símbolo conta só
+  como identificador inteiro, e `it`/`test` exigem a linha começando pela chamada. Teste se cita
+  pelo ID: `tests/Feature/XTest.php:'[CT-007]':42`.
+- **`pestw.cmd` dava score falso com 2+ testes cobridores** ([#1](https://github.com/gsferro/laravel-ai-skills/issues/1)):
+  o filtro do `pest --mutate` (`--filter="A|B"`) era reinterpretado pelo `cmd`, o subprocesso saía
+  com 255 e o mutante contava como morto — 98,58 % pelo lançador contra 57,09 % reais. O lançador
+  agora relança pelo PHP, sem passar o argumento pelo `cmd`. Score medido antes, com 2+ cobridores,
+  não vale como prova: ver [`references/pest-5.md`](references/pest-5.md).
+
 ## Correção 4.2.1 — esperado completo no roteiro
 
 A [Parte 2 da rodada 2026-10-20](../../../experimentos/2026-10-20-roteiro-manual/RELATORIO-PARTE-2.md) gerou o `08` sobre uma implementação real. Os dois
@@ -138,7 +152,7 @@ Regressões e avaliação antes/depois: [como rodar as regressões](../../../REA
 e [relatório da rodada](../../../experimentos/2026-10-09-auditoria-portabilidade/RELATORIO.md).
 Os testes mecânicos não substituem a medição DDR num projeto Laravel real.
 
-> **Skill**: [`SKILL.md`](SKILL.md) · versão **4.2.1** · referências sob demanda em [`references/`](references/)
+> **Skill**: [`SKILL.md`](SKILL.md) · versão **4.2.2** · referências sob demanda em [`references/`](references/)
 > Este README fala com a **pessoa**: por que a skill existe, quando usar, dependências e limites. O
 > procedimento que o agente segue está no `SKILL.md` e nas `references/`, e não é repetido aqui.
 

@@ -8,7 +8,10 @@
 #
 # O que confere, em todo .md da wiki (07-tickets/ incluído) menos o 00-requisito.md:
 #   - `{path}:{símbolo}:{linha}` e `{path}:{símbolo}:{inicial}-{final}` — o arquivo existe e a linha
-#     (a inicial, no intervalo) contém o símbolo, sem `()` e sem aspas. Símbolo: método, função,
+#     (a inicial, no intervalo) contém o símbolo, sem `()` e sem aspas, como identificador inteiro
+#     (`it` não vale dentro de `with`); `it` e `test` sem aspas exigem a linha começando por `it(`/`test(`
+#     ou a declaração `function it(`/`function test(`.
+#     Teste se cita pelo ID entre aspas: `tests/Feature/XTest.php:'[CT-007]':42`. Símbolo: método, função,
 #     constante, `$propriedade` ou chave entre aspas ('autenticacao'). Extensões: php (e .blade.php),
 #     js, mjs, cjs, ts, tsx, jsx, vue, css, scss, json, yml, yaml, xml, neon, sh, sql;
 #   - path curto (`Login.php:{símbolo}:172`) resolvido pelo path completo que apareceu antes no mesmo
@@ -77,6 +80,27 @@ function linhasDe($p) {
     return $cacheArq[$p];
 }
 
+// O símbolo precisa estar na linha como identificador inteiro, não como pedaço de outro: `it` não
+// vale por estar dentro de `with`, `str_starts_with` ou `Substituicao` (issue #2 — um ciclo do gate
+// achou 38 citações assim, e a correção "pelo símbolo mais próximo" escolheu justamente essas linhas).
+// `it` e `test` sem aspas são a chamada do Pest: a linha precisa começar por `it(`/`test(`. Teste se
+// cita melhor pelo ID entre aspas (`arquivo:'[CT-007]':linha`), que acha a linha do `it('[CT-007] …`.
+function simboloNaLinha($s, $simb, $linha) {
+    if ($s === '') return false;
+    $q = preg_quote($s, '/');
+    $citadoEntreAspas = $simb[0] === "'" || $simb[0] === '"';
+    // `it`/`test`: a chamada do Pest no começo da linha, ou a declaração de um método com esse nome.
+    if (!$citadoEntreAspas && ($s === 'it' || $s === 'test')) {
+        return (bool) preg_match('/^\s*' . $q . '\s*\(|\bfunction\s+' . $q . '\s*\(/', $linha);
+    }
+    // Fronteira só nas pontas que são letra: `$status` já se delimita pelo `$` (casa em "x$status"), e
+    // `[CT-007]` pelos colchetes (casa em `'✅[CT-007]` e em `[CT-007]recusa`).
+    $ident = 'A-Za-z0-9_\x80-\xff';
+    $antes = preg_match('/^[' . $ident . ']/', $s) ? '(?<![' . $ident . '$])' : '';
+    $depois = preg_match('/[' . $ident . ']$/', $s) ? '(?![' . $ident . '])' : '';
+    return (bool) preg_match('/' . $antes . $q . $depois . '/', $linha);
+}
+
 $arqs = [];
 $it = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($wiki, FilesystemIterator::SKIP_DOTS));
 foreach ($it as $f) {
@@ -124,7 +148,7 @@ foreach ($arqs as $a) {
                 if ($lin < 1 || $lin > count($conteudo)) { $achados[] = [$a, $n, "$cit — linha $lin além do fim do arquivo (" . count($conteudo) . " linhas)"]; continue; }
                 $s = preg_replace('/\(\)$/', '', $simb);
                 $s = trim($s, "'\"");
-                if (strpos($conteudo[$lin - 1], $s) === false) $achados[] = [$a, $n, "$cit — símbolo \"$s\" não está na linha $lin"];
+                if (!simboloNaLinha($s, $simb, $conteudo[$lin - 1])) $achados[] = [$a, $n, "$cit — símbolo \"$s\" não está na linha $lin"];
             }
         }
         // 2. citações sem símbolo, fora de bloco cercado e de comentário

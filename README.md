@@ -17,6 +17,10 @@ no [Claude Code](#-como-instalar-no-claude-code) ou pelo [Laravel Boost](#️-co
 
 ### Novidades
 
+- **2026-12-17 — `feature-wiki` 4.2.2: duas correções do uso real.** O `citacoes.sh` passa a exigir o
+  símbolo como identificador inteiro ([#2](https://github.com/gsferro/laravel-ai-skills/issues/2)), e o
+  `pestw.cmd` deixa de dar mutation score falso no Windows quando o mutante tem 2+ testes cobridores
+  ([#1](https://github.com/gsferro/laravel-ai-skills/issues/1)). [Detalhes](.ai/skills/feature-wiki/README.md#correção-422--citação-por-identificador-e-mutation-score-no-windows)
 - **2026-10-20 — roteiro de teste manual opcional.** A `feature-wiki` 4.2.1 pode entregar o
   `08-roteiro-teste-manual.md`: um roteiro para revisão humana, homologação ou operação, com o
   esperado rastreado aos CT e RQ da wiki. A decisão sai no step 4, o roteiro nasce depois da
@@ -77,7 +81,7 @@ acelerados (1,8×). Para regerar vídeo e GIFs depois de mudar a demo: [`art/flu
 
 | Skill | Versão | O que faz | Quando é invocada |
 |---|---|---|---|
-| **[feature-wiki](.ai/skills/feature-wiki/README.md)** | 4.2.1 | Cria a wiki antes de implementar: requisito, PRD, ADR e progresso. Delega testes, revisão independente e QA por capacidades do host. Pode gerar o `08` opcional após o step 10, com roteiro manual rastreado à especificação. | ao iniciar qualquer feature nova, ou uma refatoração larga |
+| **[feature-wiki](.ai/skills/feature-wiki/README.md)** | 4.2.2 | Cria a wiki antes de implementar: requisito, PRD, ADR e progresso. Delega testes, revisão independente e QA por capacidades do host. Pode gerar o `08` opcional após o step 10, com roteiro manual rastreado à especificação. | ao iniciar qualquer feature nova, ou uma refatoração larga |
 | **[feature-test-design](.ai/skills/feature-test-design/README.md)** | 1.17.4 | Deriva casos de teste **que matam defeito**, a partir do requisito e nunca do plano: costuras de teste declaradas, técnica formal por regra, checklist de taxonomia, Gherkin pt-BR e gate de falsificabilidade por mutantes, com a asserção que mata cada um. Fornece o oráculo, sem escrever o `08`. | step 7 da `feature-wiki`, no destino 3 do quality gate, ou para regressão de bug |
 | **[feature-quality-gate](.ai/skills/feature-quality-gate/README.md)** | 1.9.1 | **QA no agente**: confronta requisito × plano × app rodando, detecta omissão silenciosa, audita wiki × código × docs × rules e o `08` opcional em **L8**, dentro das 12 dimensões. Roteia achados; com dimensão não verificada, o veredito máximo é `APROVADO COM DÉBITO`. | step 11 da `feature-wiki`, depois da revisão do diff (9) e da reconciliação (10), **antes do PR** |
 | **[requirement-to-rule](.ai/skills/requirement-to-rule/README.md)** | 1.5.0 | Transforma decisão/restrição do requisito em **Project Rule** do Laravel Boost (`.ai/rules/`), com um prompt de aprovação do usuário; gera e prova o teste `arch()` quando a rule é mecânica | step 12 da `feature-wiki` (dona única do step) ou sob pedido |
@@ -85,7 +89,7 @@ acelerados (1,8×). Para regerar vídeo e GIFs depois de mudar a demo: [`art/flu
 
 O ciclo completo: **planejar** (`feature-wiki`, steps 0–6) → **especificar teste** (`feature-test-design`, step 7) → **fatiar** (`feature-tickets`, step 8 — **só quando o plano não cabe numa sessão**) → **executar** (Ponytail; os passos do `01`, ou um ticket por sessão) → **comunicar** (Caveman) → **testar** (Pest 5) → **revisar o diff** (step 9) → **reconciliar** (step 10) → **gerar e conferir o `08`, se decidido** (sem número) → **validar** (`feature-quality-gate`, step 11) → **memorizar** (`requirement-to-rule`, step 12).
 
-O fluxo atual da `feature-wiki` 4.2.1:
+O fluxo atual da `feature-wiki` 4.2.2:
 
 ```mermaid
 flowchart TD
@@ -518,7 +522,7 @@ README de cada skill.
 
 | Skill | `metadata.requires` |
 |---|---|
-| `feature-wiki` 4.2.1 | `feature-test-design>=1.17.0; feature-quality-gate>=1.9.1; laravel/boost>=2.4.12` |
+| `feature-wiki` 4.2.2 | `feature-test-design>=1.17.0; feature-quality-gate>=1.9.1; laravel/boost>=2.4.12` |
 | `feature-test-design` 1.17.4 | `feature-wiki>=4.1.0` |
 | `feature-quality-gate` 1.9.1 | `feature-wiki>=4.2.0` |
 | `requirement-to-rule` 1.5.0 | `laravel/boost>=2.4.12; feature-wiki>=4.1.0` |

@@ -36,7 +36,13 @@ dois momentos, e o mesmo comando serve aos dois.
 vendor/filament/filament/src/Auth/Pages/Login.php:isUserAllowedToAccessPanel():172
 app/Support/DestinoAposLogin.php:urlPara():41-58
 config/logging.php:'autenticacao':132
+tests/Feature/AprovacaoPedidoTest.php:'[CT-007]':88
 ```
+
+**Teste se cita pelo ID**, entre aspas: `arquivo:'[CT-nnn]':linha`. O ID está na linha do
+`it('[CT-nnn] …`, não se repete no arquivo e não muda quando a descrição do teste muda. Citar
+`arquivo:it:linha` funciona, mas só confere que a linha começa por `it(`: qualquer teste serve, e a
+citação não diz qual.
 
 ## Conferência mecânica
 
@@ -46,7 +52,8 @@ bash {skills}/feature-wiki/scripts/citacoes.sh wikis/specs/{branch}/{feature}
 
 Na raiz do projeto — os paths citados são relativos a ela. Silêncio e exit 0 = todas conferem; cada
 linha de saída é `arquivo:linha: citação — problema`, e o problema é um destes: símbolo fora da linha
-citada, arquivo que não existe, linha além do fim do arquivo, citação sem símbolo, símbolo fora do
+citada (o símbolo conta só como identificador inteiro — `it` dentro de `with` não vale; `it` e `test`
+sem aspas exigem a linha começando pela chamada), arquivo que não existe, linha além do fim do arquivo, citação sem símbolo, símbolo fora do
 formato (`Pedido::aprovar()`, `Pedido@aprovar`, `linha:coluna`), path curto sem o path completo antes
 no mesmo documento — nas linhas de cima ou à esquerda na mesma linha. O mesmo comando serve aos dois momentos da tabela acima: ao
 escrever (steps 3 e 5) e ao reverificar (step 10).
