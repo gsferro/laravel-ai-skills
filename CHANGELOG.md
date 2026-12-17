@@ -81,8 +81,9 @@ Só documentação: nenhum `SKILL.md`, reference ou script de skill mudou, e nen
 ### Não medido
 
 - O exemplo da demo (cupom de desconto) é ilustrativo; os números nos quadros não vêm de execução.
-- O passo de acessibilidade ainda não rodou no runner Linux, com o Chromium do Playwright; só
-  localmente, no Chrome do Windows.
+- Leitores de tela e navegação por teclado não foram testados por pessoas; o axe cobre só regras
+  automáticas. O passo de acessibilidade passou no runner Linux (Chromium do Playwright) no deploy
+  de `b3592b7`: 246 conferências, nenhuma violação.
 
 ## 2026-10-20 — feature-wiki 4.2.1 e feature-quality-gate 1.9.1 — qualidade do `08` medida
 
