@@ -33,7 +33,7 @@ uma feature Laravel nem a fidelidade semântica do roteiro.
 Independência por capacidades do host, inclusive Codex. Fallback completo conta como verificação; intermitência exige investigação. Cobertura usa CT ou CT-B na camada que prova. Silêncio do detector de tema não prova ausência. Mutation testing considera cache, paralelismo e equivalência.
 
 Instalação Codex, controles e limites: [contrato de hosts](../feature-wiki/references/hosts-e-subagentes.md).
-Regressões e avaliação antes/depois: [README da coletânea](../../../README.md#revisão-de-portabilidade--2026-10-09)
+Regressões e avaliação antes/depois: [como rodar as regressões](../../../README.md#executar-as-regressões-da-coletânea) e [relatório da auditoria de portabilidade](../../../experimentos/2026-10-09-auditoria-portabilidade/RELATORIO.md)
 e [relatório da rodada](../../../experimentos/2026-10-09-auditoria-portabilidade/RELATORIO.md).
 Os testes mecânicos não substituem a medição DDR num projeto Laravel real.
 

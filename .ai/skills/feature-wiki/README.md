@@ -134,7 +134,7 @@ Evidência: [revisão independente](../../../experimentos/2026-10-09-projeto-rea
 Contrato comum por capacidades, com cinco perfis Codex distribuídos nas skills donas. Revisão cobre todas as camadas Git; prova de regressão retira só o patch da correção numa cópia. Autorizações existentes dispensam confirmações repetidas. Comparação de conteúdo substitui status como único sinal de escrita.
 
 Instalação Codex, controles e limites: [contrato de hosts](references/hosts-e-subagentes.md).
-Regressões e avaliação antes/depois: [README da coletânea](../../../README.md#revisão-de-portabilidade--2026-10-09)
+Regressões e avaliação antes/depois: [como rodar as regressões](../../../README.md#executar-as-regressões-da-coletânea) e [relatório da auditoria de portabilidade](../../../experimentos/2026-10-09-auditoria-portabilidade/RELATORIO.md)
 e [relatório da rodada](../../../experimentos/2026-10-09-auditoria-portabilidade/RELATORIO.md).
 Os testes mecânicos não substituem a medição DDR num projeto Laravel real.
 
@@ -586,6 +586,65 @@ O procedimento (rotas, quadro, mapa por step, auditoria do retorno) está no `SK
 *Execução e Delegação*, e as tabelas em [`references/roteamento-e-despacho.md`](references/roteamento-e-despacho.md).
 A validação em campo (2026-09-21, feature completa) está em
 [`references/casos-medidos.md`](references/casos-medidos.md#validado-em-campo--2026-09-21-feature-completa-no-demo-wiki).
+
+#### Sub-agentes × modelo: referência das rotas
+
+No Claude Code, a `feature-wiki` (desde a 3.5.0) despacha tarefas para sub-agentes com o modelo roteado por
+**complexidade** (quanto raciocínio a tarefa exige) e por **cegueira** (o que o executor não pode ter
+visto para o resultado valer como prova). A tabela abaixo é a referência do que cada rota usa; os
+aliases (`haiku`, `sonnet`, `opus`) resolvem sempre para a geração corrente de cada família.
+
+| Rota / agente | Skill dona | Alias | Modelo Claude (geração atual) | Tier | Ferramentas | Cegueira | Hook (perfil do `guarda-subagente.sh`) |
+|---|---|---|---|---|---|---|---|
+| `mecânico` | — (`general-purpose` + `model`) | `haiku` | Claude Haiku 4.5 | econômico | leitura + Bash | — | — (sem hook) |
+| `construtor` | — (`general-purpose` + `model`) | `sonnet` | Claude Sonnet 5 | intermediário | tudo | não edita `00`, `04`, `05`; com tickets, recebe só a fatia | — (sem hook: contrato por prompt) |
+| `analista` | — (`general-purpose` + `model`) | `opus` | Claude Opus 5 | topo | leitura + Bash | conforme a tarefa | — (sem hook) |
+| `Explore` (built-in) | — | `sonnet` recomendado | Claude Sonnet 5 | intermediário | leitura | — | — (fallback declarado: `mecânico` ou `general-purpose` com `model: sonnet`) |
+| `fw-revisor-diff` | `feature-wiki` | `opus` | Claude Opus 5 | topo | leitura + Bash, **sem Edit/Write** | não recebe `01`, `03`; o diff chega sem `wikis/` | `revisor-diff`: nega ler `01`/`03`, `git diff` sem `':(exclude)wikis'` e alterar a árvore |
+| `fw-executor-ct` | `feature-wiki` | `sonnet` | Claude Sonnet 5 | intermediário | tudo, sob contrato; `maxTurns` 40 | não lê `01`/`02`; lê `app/` só para nomes; não altera código de aplicação | `executor-ct`: nega ler `01`/`02` e editar `app/`, `database/migrations/`, `00`, `03`, `04`, `05`, `07-tickets/` |
+| `fw-executor-ctb` | `feature-wiki` | `sonnet` | Claude Sonnet 5 | intermediário | tudo, sob contrato; `maxTurns` 60 | não altera código de aplicação nem o `05` | `executor-ctb`: nega editar os mesmos caminhos do `executor-ct` |
+| `fw-adversario-ct` | `feature-test-design` | `opus` | Claude Opus 5 | topo | leitura, **sem Edit/Write/Bash** | recebe só `00` + `04`/`05` (+ `wikis/glossario.md`) | `adversario-ct`: nega ler fora do `00`, `04`, `05`, glossário e arquivos das skills |
+| `fw-qa-gate` | `feature-quality-gate` | `opus` | Claude Opus 5 | topo | tudo menos Edit/Write/NotebookEdit (herda MCP) | não recebe a conversa; devolve o `06` entre `<<<06` e `>>>06` | `qa-gate`: nega alterar a árvore (lê a wiki inteira, por desenho) |
+| sessão principal | — | o da sessão | o que o usuário escolheu (Fable 5.1, Opus 5…) | — | — | orquestra, decide, audita | — |
+| `/code-review` (nativo do Claude Code) | — | o da sessão, por padrão | — | — | isolado por construção | não vê a conversa | — |
+
+**O que é construção e o que é heurística.** Desde a `feature-wiki` 4.0.0, os cinco agentes `fw-*`
+declaram um hook `PreToolUse` que roda `feature-wiki/scripts/guarda-subagente.sh` com o perfil da
+última coluna, antes de cada ferramenta. Em `Read`, `Grep`, `Glob`, `Edit` e `Write` (e `MultiEdit`,
+`NotebookEdit`) a cegueira e a não-edição são **por construção**: o path é comparado com o perfil, e a
+ferramenta nem roda. No `Bash`, a cobertura é **heurística**, por padrão de comando: pega `cat` do `01`,
+`git diff` sem excluir `wikis/`, `rm`, `sed -i`, `git stash`, redirecionamento para dentro do
+repositório; não pega escrita por interpretador (`php -r`), PowerShell nem corpo de heredoc. Ferramenta
+MCP herdada não passa pelo hook. E tudo isso **depende do hook instalado**: agente antigo em
+`.claude/agents/` (sem o bloco `hooks:`), agente não copiado ou o fallback `general-purpose` voltam à
+cegueira por instrução — as rotas `mecânico`, `construtor` e `analista` não têm hook nenhum. No
+Windows, os cinco agentes pedem o **Git Bash**: sem ele, o hook roda no PowerShell e nega toda
+ferramenta, o agente para e a sessão cai no fallback (ver
+[Hooks dos agentes e scripts](../../../README.md#hooks-dos-agentes-e-scripts-onde-precisam-estar)). No revisor
+do diff e no quality gate há um sinal a mais: a sessão compara o `git status --porcelain` de antes e de
+depois — sinal, não prova. O que cada perfil nega, o que não cobre e o teste ao vivo estão no README da
+`feature-wiki`, em [O hook dos agentes](#o-hook-dos-agentes) e
+[Teste do hook](#teste-do-hook). O teste ao vivo ainda não rodou numa
+feature real; o contrato foi conferido alimentando o script com JSON de `PreToolUse`, e o CI repete um
+smoke test a cada push.
+
+**Tier é o conceito portável; o alias é a implementação Claude.** Em outro host ou provedor, o
+projeto mapeia `econômico / intermediário / topo` para os modelos que tiver. Cada disparo registra
+o modelo **efetivamente** usado em `## Despachos` do `03-progresso.md` — e, desde a 4.0.0, o custo
+(tokens · duração) que o host reporta —, então o custo de operar é medível por feature, seja qual for
+o provedor. O `maxTurns` dos executores é hipótese a calibrar: nenhum despacho registrou turnos.
+Instalação dos agentes: `cp .ai/skills/*/agents/*.md .claude/agents/` (ver
+[Como Instalar no Claude Code](../../../README.md#-como-instalar-no-claude-code)).
+
+> Medição de referência (2026-09-21, feature FERRO-830 no `demo-wiki`, esteira completa até o
+> quality gate ciclo 1): a maior parte do custo de sub-agente foi `sonnet` construindo; os
+> retornos `haiku` com defeito só foram pegos por amostragem; os achados mais graves do `04`
+> vieram do `opus` **cego** revisando o que outro `opus` derivou; e o quality gate cego devolveu
+> `REPROVADO → especificação` com perguntas de requisito que ninguém tinha feito e **achados
+> contra a própria sessão** (número sem comando; degradação declarada falsa). A cegueira pesou
+> mais que o modelo. Os números e o registro completo estão em
+> [*Validado em campo*](references/casos-medidos.md#validado-em-campo--2026-09-21-feature-completa-no-demo-wiki),
+> nas `references/` da `feature-wiki`.
 
 ### Por que o requisito entra verbatim — e como passá-lo
 

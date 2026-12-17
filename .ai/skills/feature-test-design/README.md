@@ -64,7 +64,7 @@ e [expressão corrigida](../../../experimentos/2026-10-09-projeto-real/precisao-
 Invocação e paths portáveis; revisão adversarial aceita zero achados após percorrer todo o conjunto. União de IDs inclui backend e browser. Fakes HTTP restritos; fatos de framework são versionados. Legado usa requisito mínimo acordado; sobreviventes passam por triagem de equivalência.
 
 Instalação Codex, controles e limites: [contrato de hosts](../feature-wiki/references/hosts-e-subagentes.md).
-Regressões e avaliação antes/depois: [README da coletânea](../../../README.md#revisão-de-portabilidade--2026-10-09)
+Regressões e avaliação antes/depois: [como rodar as regressões](../../../README.md#executar-as-regressões-da-coletânea) e [relatório da auditoria de portabilidade](../../../experimentos/2026-10-09-auditoria-portabilidade/RELATORIO.md)
 e [relatório da rodada](../../../experimentos/2026-10-09-auditoria-portabilidade/RELATORIO.md).
 Os testes mecânicos não substituem a medição DDR num projeto Laravel real.
 
@@ -107,7 +107,7 @@ Três causas, todas mensuráveis:
 
 O `04-casos-de-teste.md` dizia, literalmente, que os CTs "validam os passos do PRD". Só que o
 PRD é a **interpretação** do requisito feita pelo mesmo agente que depois escreve o teste e
-implementa. Testar o plano confirma o plano.
+implementa. Testar o plano confirma o plano. Na prática, o `04` era escrito logo depois do PRD.
 
 Não é opinião. Medido sobre **318 métodos focais cobrindo 233 defeitos reais** do Defects4J com
 11 modelos: gerar teste a partir do **código defeituoso** em vez da **especificação** multiplica por

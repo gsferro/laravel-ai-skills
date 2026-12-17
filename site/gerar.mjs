@@ -37,7 +37,7 @@ const SKILLS = ['feature-wiki', 'feature-test-design', 'feature-quality-gate', '
  * as âncoras dela continuam resolvendo para lá.
  */
 const SECOES_README = [
-  { nivel: 3, prefixo: 'Instalar e usar no Codex', rota: 'instalacao/codex/', titulo: 'Instalar e usar no Codex' },
+  { nivel: 2, prefixo: '🧠', rota: 'instalacao/codex/', titulo: 'Instalar e usar no Codex' },
   { nivel: 3, prefixo: 'Executar as regressões', rota: 'contribuir/regressoes/', titulo: 'Regressões da coletânea' },
   { nivel: 2, prefixo: '🎬', rota: 'fluxo/', propria: true },
   { nivel: 2, prefixo: '📚', rota: 'skills/', titulo: 'As skills e o ciclo' },

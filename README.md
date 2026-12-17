@@ -8,81 +8,187 @@ Estas skills instruem agentes de IA e IDEs como Codex, Claude Code, Cursor e Cop
 
 <img alt="Esteira feature-wiki: do requisito ao PR, com as skills derivadas" src="https://raw.githubusercontent.com/gsferro/laravel-ai-skills/main/art/fluxo/fluxo-completo.gif"/>
 
-📘 **Site da documentação**: [gsferro.github.io/laravel-ai-skills](https://gsferro.github.io/laravel-ai-skills/) — as skills, a instalação e a [demo interativa ao vivo](https://gsferro.github.io/laravel-ai-skills/fluxo/). A esteira completa também está aqui, em [demo, vídeo e GIFs por variação](#-a-esteira-em-movimento).
+📘 **Site da documentação**: [gsferro.github.io/laravel-ai-skills](https://gsferro.github.io/laravel-ai-skills/) — as skills, a instalação e a [demo interativa ao vivo](https://gsferro.github.io/laravel-ai-skills/fluxo/).
 
-### Roteiro de teste manual opcional — 2026-10-20
+**Para começar:** [a esteira em movimento](#-a-esteira-em-movimento) ·
+[as skills e o ciclo](#-skills-desta-coletânea) · instalar no [Codex](#-instalar-e-usar-no-codex),
+no [Claude Code](#-como-instalar-no-claude-code) ou pelo [Laravel Boost](#️-como-instalar-no-laravel-boost-20) ·
+[atualizar da 3.x para a 4.0](#-atualizar-da-3x-para-a-40)
 
-A `feature-wiki` **4.2.1** pode entregar o `08-roteiro-teste-manual.md`: decisão no step 4,
-pergunta não bloqueante e registro só no `03`. Sem resposta até o fim do step 4, em qualquer
-modo, registra `não — sem resposta a Qn`. Geração após a reconciliação do step 10 e auditoria
-**L8** pelo `feature-quality-gate` **1.9.1**,
-dentro das mesmas 12 dimensões. É um caminho para revisão humana, homologação ou operação, com
-esperado rastreado aos CT/CT-B/RQ/P-nn existentes. `feature-test-design` **1.17.4** continua
-pré-código e não escreve o `08`; `feature-tickets` **1.1.1** esclarece que há um roteiro por
-feature concluída, com o `Ticket` em cada RM. [Decisão, exemplos e limites](.ai/skills/feature-wiki/README.md#atualização-420--roteiro-de-teste-manual-opcional).
+### Novidades
 
-Pedido antes do step 10 só atualiza a decisão; depois do 10 gera na hora. A L8 executa apenas
-RM não destrutivos no app local servido, com gravação só em ambiente descartável confirmado.
+- **2026-10-20 — roteiro de teste manual opcional.** A `feature-wiki` 4.2.1 pode entregar o
+  `08-roteiro-teste-manual.md`: um roteiro para revisão humana, homologação ou operação, com o
+  esperado rastreado aos CT e RQ da wiki. A decisão sai no step 4, o roteiro nasce depois da
+  reconciliação (step 10) e o `feature-quality-gate` 1.9.1 o audita na dimensão L8.
+  [Como funciona](.ai/skills/feature-wiki/README.md#atualização-420--roteiro-de-teste-manual-opcional) ·
+  [o que foi medido](CHANGELOG.md#2026-10-20--feature-wiki-421-e-feature-quality-gate-191--qualidade-do-08-medida)
+- **2026-10-10 — portabilidade entre hosts.** O processo separa o contrato comum do adaptador de
+  cada host: o Claude Code mantém agentes Markdown e hooks, o Codex recebe cinco perfis TOML e os
+  outros hosts seguem o mesmo processo, declarando o que não conseguiram verificar.
+  [Auditoria antes/depois](experimentos/2026-10-09-auditoria-portabilidade/RELATORIO.md) ·
+  [CHANGELOG](CHANGELOG.md#2026-10-10--publicação-da-revisão-de-portabilidade)
+- **2026-10-09 — validação num projeto Laravel real: o gate de evolução não passou.** Cupons ganhou
+  uma detecção e aprovação perdeu cobertura. As correções que vieram depois não são prova de
+  superioridade geral. [Avaliação completa](experimentos/2026-10-09-projeto-real/RELATORIO.md) ·
+  [métricas](experimentos/README.md#projeto-laravel-real--2026-10-09)
 
-Publicação conjunta em **2026-10-20**: `feature-wiki-v4.2.0`, `feature-test-design-v1.17.4`,
-`feature-quality-gate-v1.9.0` e `feature-tickets-v1.1.1`. A [rodada de medição](experimentos/2026-10-20-roteiro-manual/RELATORIO.md)
-(Codex, N = 1) não encontrou regressão na derivação do `04` — mesmos defeitos detectados que a
-4.1.1 nos dois cenários — e confirmou a pergunta do step 4 em cinco células, depois de corrigir
-um exemplo que uma delas copiou. A [Parte 2](experimentos/2026-10-20-roteiro-manual/RELATORIO-PARTE-2.md) gerou o `08` sobre uma
-implementação real: oráculo preservado e conferências verdadeiras, mas esperados parciais, corrigidos
-na `feature-wiki-v4.2.1`; a L8 pegou 4 de 5 defeitos plantados, e o que faltou entrou na
-`feature-quality-gate-v1.9.1`. Claude Code e execução de RM pela aplicação não foram medidos.
-Detalhes no [CHANGELOG](CHANGELOG.md#2026-10-20--roteiro-de-teste-manual-opcional).
+O histórico completo está no [CHANGELOG](CHANGELOG.md) e nas
+[releases](https://github.com/gsferro/laravel-ai-skills/releases). O que foi medido e o que não foi
+está em [Limites](#limites-e-o-que-ainda-não-foi-medido).
 
-### Revisão de portabilidade — 2026-10-09
+---
 
-O processo agora distingue **contrato comum** de **adaptador do host**. Claude Code mantém seus
-agentes Markdown e hooks. Codex recebe cinco perfis TOML, política de invocação explícita para
-`feature-tickets`, resolução de paths e instruções de contexto novo. Outros hosts executam o mesmo
-processo com as capacidades disponíveis e declaram as etapas não verificadas.
+## 🎬 A esteira em movimento
 
-Versões desta revisão: `feature-wiki 4.1.0`, `feature-test-design 1.17.0`,
-`feature-quality-gate 1.8.0`, `requirement-to-rule 1.5.0` e `feature-tickets 1.1.0`.
-Não houve reescrita dos requisitos históricos nem dos conjuntos julgados em `experimentos/`.
+A `feature-wiki` leva uma feature do pedido ao PR em 13 steps (0–12) e chama as outras quatro skills
+nos pontos certos. O fluxo é longo, então ele também está em forma visual:
 
-**Antes/depois e avaliação completa:** [relatório da auditoria](experimentos/2026-10-09-auditoria-portabilidade/RELATORIO.md).
-Os testes desta rodada medem regressões mecânicas e contratos de distribuição; **não medem DDR,
-economia de tokens nem equivalência comportamental entre Claude e Codex**. A avaliação
-comportamental tem instrumentos e resultados próprios; suas contradições precisam ser declaradas.
+- **Demo interativa** — ao vivo no [site da documentação](https://gsferro.github.io/laravel-ai-skills/fluxo/),
+  ou [`art/fluxo/fluxo-interativo.html`](art/fluxo/fluxo-interativo.html): baixe o arquivo e abra no navegador. É um arquivo único e funciona offline. Tem nove cenários, avanço quadro
+  a quadro (setas e espaço), os artefatos `00`–`08` acendendo à medida que nascem e o botão
+  **Qual caminho é o meu?**, que escolhe o cenário a partir do seu pedido.
+- **Vídeo** — [`art/fluxo/fluxo-todos-os-cenarios.mp4`](art/fluxo/fluxo-todos-os-cenarios.mp4): os nove cenários em sequência.
 
-### Validação no projeto Laravel real — 2026-10-09
+<details>
+<summary><b>As variações, uma por GIF</b> — clique para abrir</summary>
 
-A [rodada no projeto real](experimentos/2026-10-09-projeto-real/README.md) compara snapshots
-completos das versões antigas e da revisão de portabilidade. Usa requisitos congelados,
-perguntas e lacunas explícitas, revisão adversarial independente, juízes com conjuntos anônimos
-e implementação separada em Laravel/Filament/Livewire, com Pest e Chromium reais.
-O [pré-registro](experimentos/2026-10-09-projeto-real/PLANO.md) impede atribuir ganho sem medir;
-a [análise do instrumento](experimentos/2026-10-09-projeto-real/VALIDADE-INSTRUMENTO.md) expõe
-contradições entre catálogo e requisito, cegamento por contrato e limites da amostra.
+| Cenário | Quando acontece | GIF |
+|---|---|---|
+| 1. Ponta a ponta | feature nova que cabe numa sessão | [ver](https://raw.githubusercontent.com/gsferro/laravel-ai-skills/main/art/fluxo/fluxo-completo.gif) |
+| 2. Roteiro manual (`08`) | alguém vai homologar ou operar a feature à mão | [ver](https://raw.githubusercontent.com/gsferro/laravel-ai-skills/main/art/fluxo/fluxo-roteiro.gif) |
+| 3. Feature grande → tickets | o step 8 detecta que o plano não cabe numa sessão | [ver](https://raw.githubusercontent.com/gsferro/laravel-ai-skills/main/art/fluxo/fluxo-tickets.gif) |
+| 4. Requisito com lacuna | pergunta ao solicitante, bloqueio parcial e Adendo | [ver](https://raw.githubusercontent.com/gsferro/laravel-ai-skills/main/art/fluxo/fluxo-pergunta.gif) |
+| 5. Gate reprova | o quality gate roteia o achado e o loop volta, até 3 ciclos | [ver](https://raw.githubusercontent.com/gsferro/laravel-ai-skills/main/art/fluxo/fluxo-reprovado.gif) |
+| 6. Refatoração larga | expand → migrate → contract, com regressão J | [ver](https://raw.githubusercontent.com/gsferro/laravel-ai-skills/main/art/fluxo/fluxo-refatoracao.gif) |
+| 7. Triagem e bug fix | quando não invocar a wiki, e quando o bug fix entra | [ver](https://raw.githubusercontent.com/gsferro/laravel-ai-skills/main/art/fluxo/fluxo-triagem.gif) |
+| 8. Wiki existente | retomar, v2, sobrescrever, wiki antiga sem `00` | [ver](https://raw.githubusercontent.com/gsferro/laravel-ai-skills/main/art/fluxo/fluxo-retomada.gif) |
+| 9. Host sem plugins | degradação declarada no `03`, nunca silenciosa | [ver](https://raw.githubusercontent.com/gsferro/laravel-ai-skills/main/art/fluxo/fluxo-degradado.gif) |
 
-A execução também revelou um contraexemplo numérico errado nas duas referências e nos dois
-conjuntos preliminares. A correção factual `feature-test-design 1.17.1` usa uma expressão
-executada no PHP e tem regressão. Os snapshots comparativos preservam `1.16.0` e `1.17.0`;
-a correção posterior e o novo prompt do juiz não são atribuídos à candidata já congelada.
-Na `1.17.2`, perguntas novas bloqueiam somente o recorte indecidido, preservando regras já
-determinadas. Essa correção nasceu da revisão independente e também fica fora do tratamento medido.
-`feature-wiki 4.1.1` e `feature-test-design 1.17.3` corrigem resíduos de rotas Claude e promessas
-de isolamento nos procedimentos. São correções posteriores, com eficácia de nova derivação não medida.
-Hashes, fontes completas, comandos, saídas e falhas de preparação ficam arquivados na rodada.
+</details>
 
-**Resultado honesto: o gate de evolução não passou.** Cupons ganhou uma detecção; aprovação
-perdeu cobertura, inclusive sob conferência pareada do critério. A execução física preserva
-controles verdes, operadores mortos, sobreviventes, tradução parcial e falhas anteriores.
-Leia a [avaliação completa](experimentos/2026-10-09-projeto-real/RELATORIO.md) e as
-[métricas centrais](experimentos/README.md#projeto-laravel-real--2026-10-09).
-As melhorias de portabilidade e as correções posteriores não são prova de superioridade geral.
+O exemplo (cupom de desconto) é **ilustrativo**: os quadros seguem os `SKILL.md`, mas os números dentro
+deles (RQ, CT, testes) não são medição. A fonte normativa continua sendo cada `SKILL.md`. Os GIFs são
+acelerados (1,8×). Para regerar vídeo e GIFs depois de mudar a demo: [`art/fluxo/gravar.mjs`](art/fluxo/gravar.mjs).
 
-Publicação conjunta em **2026-10-10**: `feature-wiki-v4.1.1`, `feature-test-design-v1.17.3`,
-`feature-quality-gate-v1.8.0`, `requirement-to-rule-v1.5.0` e `feature-tickets-v1.1.0`.
-As cinco tags identificam o mesmo estado da coletânea. Consulte as
-[releases](https://github.com/gsferro/laravel-ai-skills/releases) e o [CHANGELOG](CHANGELOG.md).
+---
 
-### Instalar e usar no Codex
+## 📚 Skills desta coletânea
+
+| Skill | Versão | O que faz | Quando é invocada |
+|---|---|---|---|
+| **[feature-wiki](.ai/skills/feature-wiki/README.md)** | 4.2.1 | Cria a wiki antes de implementar: requisito, PRD, ADR e progresso. Delega testes, revisão independente e QA por capacidades do host. Pode gerar o `08` opcional após o step 10, com roteiro manual rastreado à especificação. | ao iniciar qualquer feature nova, ou uma refatoração larga |
+| **[feature-test-design](.ai/skills/feature-test-design/README.md)** | 1.17.4 | Deriva casos de teste **que matam defeito**, a partir do requisito e nunca do plano: costuras de teste declaradas, técnica formal por regra, checklist de taxonomia, Gherkin pt-BR e gate de falsificabilidade por mutantes, com a asserção que mata cada um. Fornece o oráculo, sem escrever o `08`. | step 7 da `feature-wiki`, no destino 3 do quality gate, ou para regressão de bug |
+| **[feature-quality-gate](.ai/skills/feature-quality-gate/README.md)** | 1.9.1 | **QA no agente**: confronta requisito × plano × app rodando, detecta omissão silenciosa, audita wiki × código × docs × rules e o `08` opcional em **L8**, dentro das 12 dimensões. Roteia achados; com dimensão não verificada, o veredito máximo é `APROVADO COM DÉBITO`. | step 11 da `feature-wiki`, depois da revisão do diff (9) e da reconciliação (10), **antes do PR** |
+| **[requirement-to-rule](.ai/skills/requirement-to-rule/README.md)** | 1.5.0 | Transforma decisão/restrição do requisito em **Project Rule** do Laravel Boost (`.ai/rules/`), com um prompt de aprovação do usuário; gera e prova o teste `arch()` quando a rule é mecânica | step 12 da `feature-wiki` (dona única do step) ou sob pedido |
+| **[feature-tickets](.ai/skills/feature-tickets/README.md)** | 1.1.1 | Fatia a wiki em **tickets verticais** — `RQ` do `00` + CT do `04` que ficam verdes + passos do `01` + bloqueio + status — quando o plano não cabe numa sessão; um ticket por sessão nova; quadro gerado por script (`07-tickets/README.md`, `wikis/specs/INDEX.md`); expand–contract para refatoração larga. O `08` opcional é único por feature, depois do último ticket `concluído`. | **só pelo usuário** (`/feature-tickets`; a skill tem `disable-model-invocation: true`). O step 8 da `feature-wiki` sugere quando o plano não cabe numa sessão. Todas as invocações: [Como chamar](.ai/skills/feature-tickets/README.md#como-chamar) |
+
+O ciclo completo: **planejar** (`feature-wiki`, steps 0–6) → **especificar teste** (`feature-test-design`, step 7) → **fatiar** (`feature-tickets`, step 8 — **só quando o plano não cabe numa sessão**) → **executar** (Ponytail; os passos do `01`, ou um ticket por sessão) → **comunicar** (Caveman) → **testar** (Pest 5) → **revisar o diff** (step 9) → **reconciliar** (step 10) → **gerar e conferir o `08`, se decidido** (sem número) → **validar** (`feature-quality-gate`, step 11) → **memorizar** (`requirement-to-rule`, step 12).
+
+O fluxo atual da `feature-wiki` 4.2.1:
+
+```mermaid
+flowchart TD
+    S03["0–3 · Captura<br/>requisito e pesquisa"] --> S4["4 · Cria 00–03<br/>entrevista em três raias"]
+    S4 --> S5["5 · Revisão profunda<br/>premissas × código"]
+    S5 --> S6["6 · Ponytail<br/>corta o 01 e o 02"]
+    S6 --> S7["7 · Deriva 04/05"]
+    S7 --> D{"Cabe numa<br/>sessão?"}
+    D -- sim --> IMP["Implementação<br/>passos do 01"]
+    D -- não --> S8["8 · Fatiar em tickets<br/>feature-tickets, condicional"]
+    S8 --> IMPT["Implementação<br/>um ticket por sessão"]
+    IMP --> S9["9 · Revisão do diff"]
+    IMPT --> S9
+    S9 --> S10["10 · Reconciliação"]
+    S10 --> D08{"Roteiro manual: sim?"}
+    D08 -- sim --> RM08["Roteiro manual 08<br/>sem número, opcional"]
+    RM08 --> S11["11 · Quality gate e PR"]
+    D08 -- não --> S11
+    S11 --> S12["12 · Candidatos a rule<br/>delegado"]
+    classDef condicional stroke-dasharray:5 4
+    class S8,RM08 condicional
+```
+
+A derivação dos casos de teste é o step 7, **depois** do corte do Ponytail: o `04` nasce sobre o
+`01`/`02` já cortados. Vindo da 3.x? Veja
+[Atualizar da 3.x para a 4.0](#-atualizar-da-3x-para-a-40).
+
+### Sub-agentes da esteira × modelo (referência)
+
+No Claude Code, a `feature-wiki` despacha tarefas para sub-agentes com o modelo roteado por
+**complexidade** e por **cegueira** (o que o executor não pode ter visto para o resultado valer como
+prova). Os aliases `haiku`, `sonnet` e `opus` são do adaptador Claude; em outro host, vale o tier
+(`econômico / intermediário / topo`). Nos cinco agentes `fw-*`, a cegueira é **por construção** nas
+ferramentas de arquivo e **heurística** no `Bash`, e depende do hook instalado. A tabela de rotas, o
+que o hook cobre e a medição de referência estão no README da `feature-wiki`, em
+[Sub-agentes × modelo: referência das rotas](.ai/skills/feature-wiki/README.md#sub-agentes--modelo-referência-das-rotas).
+
+### Por que a derivação do teste virou skill própria
+
+O `04` era escrito a partir do plano, e testar o plano confirma o plano. Os casos de teste agora
+partem do requisito, numa skill própria: [por que separar](.ai/skills/feature-test-design/README.md#por-que-uma-skill-separada-da-feature-wiki),
+[o que a auditoria de 9 wikis mediu](.ai/skills/feature-test-design/README.md#o-que-a-auditoria-mediu)
+e [o resultado por rodada](experimentos/README.md#histórico).
+
+### Onde está cada documentação
+
+Cada skill tem **dois arquivos com públicos diferentes** — o `README.md` explica para a pessoa; o `SKILL.md` instrui o agente. Procedimento não é duplicado entre eles. As cinco têm também `references/`: arquivos **para o agente, sob demanda**, que o `SKILL.md` manda abrir antes da ação que depende deles (templates, tabelas, comandos, casos medidos). Quatro têm `scripts/`: checagens mecânicas que o agente **roda** e cuja saída julga — silêncio é OK —, em vez de reescrever grep. Os gates e as proibições ficam no `SKILL.md`.
+
+| Skill | Para você ler | Para o agente seguir | Para o agente, sob demanda | Scripts que o agente roda |
+|---|---|---|---|---|
+| feature-wiki | [README](.ai/skills/feature-wiki/README.md) — por quê, os arquivos que ela cria, quando usar, [como chamar os tickets](.ai/skills/feature-wiki/README.md#feature-fatiada--como-chamar-os-tickets), [numeração dos steps 3.x → 4.0.0](.ai/skills/feature-wiki/README.md#numeração-dos-steps--3x--400), dependências, instalação dos agentes e [o hook](.ai/skills/feature-wiki/README.md#o-hook-dos-agentes), limites | [SKILL.md](.ai/skills/feature-wiki/SKILL.md) | [`references/`](.ai/skills/feature-wiki/references/) — templates `00`–`03`, entrevista em três raias, glossário, padrão de log, pesquisa do step 3, roteamento, Pest 5, citações, casos medidos | [`scripts/`](.ai/skills/feature-wiki/scripts/) — rastreabilidade, checkbox sem evidência, citações, IDs de CT, conformidade com rules, o lançador `pestw.cmd` e o hook `guarda-subagente.sh` |
+| feature-test-design | [README](.ai/skills/feature-test-design/README.md) — o problema medido, o pipeline de 8 passos (0 a 7), costuras de teste e perguntas em raias, **por que Gherkin sem runner**, a camada Livewire que faltava | [SKILL.md](.ai/skills/feature-test-design/SKILL.md) | [`references/`](.ai/skills/feature-test-design/references/) — técnicas por regra, taxonomia, templates `04`/`05`, mutation testing, `pest-plugin-browser` (fonte única da coletânea) | — |
+| feature-quality-gate | [README](.ai/skills/feature-quality-gate/README.md) — quando usar, limites, dependências + **estudo de viabilidade** (pesquisa de mercado, lacuna verificada, critério eliminatório) | [SKILL.md](.ai/skills/feature-quality-gate/SKILL.md) | [`references/`](.ai/skills/feature-quality-gate/references/) — template do `06`, delegação ao `qa-skills` e Playwright MCP | [`scripts/`](.ai/skills/feature-quality-gate/scripts/) — dark mode e K1 (os da dimensão A e L são da `feature-wiki`) |
+| requirement-to-rule | [README](.ai/skills/requirement-to-rule/README.md) — por quê, quando usar/não usar, limites, dependências | [SKILL.md](.ai/skills/requirement-to-rule/SKILL.md) | [`references/`](.ai/skills/requirement-to-rule/references/) — coleta e apresentação, enforcement por `arch()`, índice e `record-rule` | [`scripts/`](.ai/skills/requirement-to-rule/scripts/) — `prova-arch.sh`, a prova de que o `arch()` pega |
+| feature-tickets | [README](.ai/skills/feature-tickets/README.md) — por que existe, quando usar, **[como chamar](.ai/skills/feature-tickets/README.md#como-chamar)** (todas as invocações, com custo e saída real), limites, dependências | [SKILL.md](.ai/skills/feature-tickets/SKILL.md) | [`references/`](.ai/skills/feature-tickets/references/) — template do ticket, exemplo de fatiamento, expand–contract, despacho e fechamento, visualização | [`scripts/`](.ai/skills/feature-tickets/scripts/) — `indice.sh` (quadros, `--status`, `--check`) e `espelho-gh.sh` |
+
+> Histórico de evolução das skills: [CHANGELOG.md](CHANGELOG.md)
+
+### Como as regras destas skills nascem
+
+Não por releitura de escrivaninha. Cada regra tem um **defeito medido** por trás, num experimento
+controlado: requisito com ambiguidades plantadas → catálogo de mutantes escrito **antes** de
+qualquer conjunto de teste existir → braços independentes sem contexto compartilhado → **juiz cego**
+com citação literal obrigatória → materialização em Pest contra a mesma implementação.
+
+O material completo — protocolo, catálogos, oráculo fixo, prompt do juiz, conjuntos julgados e
+vereditos de cada rodada — vive em **[`experimentos/`](experimentos/README.md)**, e é o que permite repetir
+a medição a cada evolução em vez de discutir a mudança.
+
+### Limites e o que ainda não foi medido
+
+- **A validação no projeto Laravel real (2026-10-09) reprovou o gate de evolução**: ganho em cupons,
+  perda de cobertura em aprovação. As correções posteriores (`feature-wiki` 4.1.1, `feature-test-design`
+  1.17.1 a 1.17.3) não têm eficácia de nova derivação medida. [Avaliação](experimentos/2026-10-09-projeto-real/RELATORIO.md)
+  e [validade do instrumento](experimentos/2026-10-09-projeto-real/VALIDADE-INSTRUMENTO.md).
+- **Os testes automatizados medem regressões mecânicas e contratos de distribuição.** Não medem DDR,
+  economia de tokens nem equivalência comportamental entre Claude Code e Codex; isso exige a
+  [rodada controlada](experimentos/protocolo/PROTOCOLO.md).
+- **Roteiro de teste manual (2026-10-20)**: medidos só a pergunta do step 4 e a não regressão do
+  `04`, a qualidade do `08` e a L8, num host (Codex) e N = 1 ([Parte 1](experimentos/2026-10-20-roteiro-manual/RELATORIO.md),
+  [Parte 2](experimentos/2026-10-20-roteiro-manual/RELATORIO-PARTE-2.md)). As correções 4.2.1 (template) e 1.9.1 (L8)
+  têm só réplica exploratória ou nenhuma; RM pela aplicação e Claude Code não foram medidos.
+
+- **As versões de 2026-09-26/27 não foram medidas.** A `feature-wiki` 3.6.0 e 4.0.0, a
+  `feature-test-design` 1.15.0 e 1.16.0, o gate 1.7.0, a `requirement-to-rule` 1.4.0 e a
+  `feature-tickets` 1.0.0 saíram sem rodada do protocolo. As sete rodadas que faltam, com tags de partida
+  e critério, estão em [Rodadas pendentes](experimentos/README.md#rodadas-pendentes).
+- **Os limiares novos são hipóteses a calibrar**, tirados de uma única feature medida: 18 `RQ` ou 60
+  CT para sugerir o fatiamento, 30 perguntas na entrevista, poda de rule em 3 features seguidas,
+  `maxTurns` dos executores.
+- **O corpo de três `SKILL.md` passa de 500 linhas**, o alvo do spec Agent Skills: `feature-wiki`,
+  `feature-quality-gate` e `feature-test-design`. Descer mais exigiria parafrasear regra; o piso de cada
+  um está no [CHANGELOG](CHANGELOG.md).
+- **A cegueira dos agentes é por construção só nas ferramentas de arquivo**; no `Bash` é heurística, e
+  tudo depende do hook instalado ([o que é construção e o que é heurística](#sub-agentes-da-esteira--modelo-referência)).
+- **O `APROVADO` do quality gate só existe no perfil Completo.** Nos perfis Mínimo e Padrão o teto é
+  `APROVADO COM DÉBITO`, de propósito: não bloqueia nada, declara o que não foi verificado.
+- **O espelho dos tickets no GitHub Projects** (`espelho-gh.sh --aplicar`) só rodou contra um simulador
+  do `gh`, nunca contra o GitHub real.
+
+---
+
+## 🧠 Instalar e usar no Codex
 
 **Passo a passo no projeto Laravel consumidor:**
 
@@ -177,12 +283,10 @@ Os modelos e esforços são herdados da sessão, sem fixar uma família comercia
 conferido contra a documentação atual e o CLI local `codex-cli 0.162.0`; clientes antigos podem
 usar outro esquema. A sintaxe TOML é testada, mas isso não prova carregamento em toda versão do cliente.
 
-Para o esforço máximo solicitado nesta auditoria, este repositório inclui `.codex/config.toml` com
-`model_reasoning_effort = "ultra"`. **Isso não altera um turno em andamento nem a configuração global.**
+Este repositório inclui `.codex/config.toml` com `model_reasoning_effort = "ultra"`, usado na
+manutenção da coletânea. **Isso não altera um turno em andamento nem a configuração global.**
 No projeto consumidor, mescle apenas a preferência de esforço se o modelo/cliente aceitar `ultra`;
 caso contrário, use o maior nível anunciado pelo modelo. Não copie permissões de outro projeto.
-Os subagentes desta auditoria foram despachados com `reasoning_effort: ultra`; o esforço efetivo da
-sessão principal não é ajustável pela ferramenta disponível nesta conversa.
 
 Invocações no Codex:
 
@@ -210,500 +314,6 @@ Fonte do contrato operacional: [hosts e subagentes](.ai/skills/feature-wiki/refe
 Fontes oficiais: [descoberta de skills](https://learn.chatgpt.com/docs/build-skills),
 [perfis e contexto dos subagentes](https://learn.chatgpt.com/docs/agent-configuration/subagents) e
 [configuração de esforço](https://learn.chatgpt.com/docs/config-file/config-reference).
-
-### Executar as regressões da coletânea
-
-Requisitos: **Python 3.11+**, Git, Bash e PHP no PATH. Nenhum pacote Python externo ou chave de API.
-No Windows, os testes usam Git Bash em `C:/Program Files/Git/bin/bash.exe`; WSL não é intercambiável
-com esse ambiente. O runner principal aceita `SKILLS_BASH` para um Bash instalado em outro path.
-
-```text
-python tests/run.py
-python -m unittest discover -s tests -p "test_*.py" -v
-```
-
-`tests/run.py` verifica os scripts, rastreabilidade, evidência, IDs de CT, todas as camadas Git,
-oráculos, tema, hook e distribuição Codex. `test_tickets.py` verifica estados, origem de CT e
-idempotência do espelho com `gh` simulado. `test_arch.py` verifica seleção XML de suíte/arquivo com
-runner Pest simulado. Tudo ocorre em fixtures temporárias; os simuladores não provam integração real.
-O CI executa esses comandos além das validações existentes.
-
-Para comparar outro checkout com **o mesmo instrumento**:
-
-```text
-python tests/run.py --root PATH_DO_CHECKOUT --report resultado.json
-```
-
-Para os testes auxiliares, defina `SKILLS_ROOT=PATH_DO_CHECKOUT` no ambiente antes do `unittest`.
-Os JSON desta rodada preservam quais testes passaram/falharam, duração e tamanho das skills.
-Uma falha no baseline é esperada nos casos que reproduzem os bugs corrigidos ou capacidades novas.
-
-`experimentos/` contém o protocolo comportamental e resultados históricos, não um runner de aplicação.
-Para DDR ou mutation score reais, execute a [rodada controlada](experimentos/protocolo/PROTOCOLO.md)
-num projeto Laravel isolado, mantendo catálogo e resultados invisíveis aos braços. Não substitua
-essa medição por teste de sintaxe, smoke test ou avaliação subjetiva.
-
-**Para começar:** [instalar pelo Laravel Boost](#️-como-instalar-no-laravel-boost-20) ·
-[instalar no Claude Code](#-como-instalar-no-claude-code) ·
-[atualizar da 3.x para a 4.0](#-atualizar-da-3x-para-a-40) ·
-[commits sugeridos](#-padrão-de-commit-ao-instalaratualizar-skills)
-
-## 🎬 A esteira em movimento
-
-A `feature-wiki` leva uma feature do pedido ao PR em 13 steps (0–12) e chama as outras quatro skills
-nos pontos certos. O fluxo é longo, então ele também está em forma visual:
-
-- **Demo interativa** — ao vivo no [site da documentação](https://gsferro.github.io/laravel-ai-skills/fluxo/),
-  ou [`art/fluxo/fluxo-interativo.html`](art/fluxo/fluxo-interativo.html): baixe o arquivo e abra no navegador. É um arquivo único e funciona offline. Tem nove cenários, avanço quadro
-  a quadro (setas e espaço), os artefatos `00`–`08` acendendo à medida que nascem e o botão
-  **Qual caminho é o meu?**, que escolhe o cenário a partir do seu pedido.
-- **Vídeo** — [`art/fluxo/fluxo-todos-os-cenarios.mp4`](art/fluxo/fluxo-todos-os-cenarios.mp4): os nove cenários em sequência.
-
-<details>
-<summary><b>As variações, uma por GIF</b> — clique para abrir</summary>
-
-| Cenário | Quando acontece | GIF |
-|---|---|---|
-| 1. Ponta a ponta | feature nova que cabe numa sessão | [ver](https://raw.githubusercontent.com/gsferro/laravel-ai-skills/main/art/fluxo/fluxo-completo.gif) |
-| 2. Roteiro manual (`08`) | alguém vai homologar ou operar a feature à mão | [ver](https://raw.githubusercontent.com/gsferro/laravel-ai-skills/main/art/fluxo/fluxo-roteiro.gif) |
-| 3. Feature grande → tickets | o step 8 detecta que o plano não cabe numa sessão | [ver](https://raw.githubusercontent.com/gsferro/laravel-ai-skills/main/art/fluxo/fluxo-tickets.gif) |
-| 4. Requisito com lacuna | pergunta ao solicitante, bloqueio parcial e Adendo | [ver](https://raw.githubusercontent.com/gsferro/laravel-ai-skills/main/art/fluxo/fluxo-pergunta.gif) |
-| 5. Gate reprova | o quality gate roteia o achado e o loop volta, até 3 ciclos | [ver](https://raw.githubusercontent.com/gsferro/laravel-ai-skills/main/art/fluxo/fluxo-reprovado.gif) |
-| 6. Refatoração larga | expand → migrate → contract, com regressão J | [ver](https://raw.githubusercontent.com/gsferro/laravel-ai-skills/main/art/fluxo/fluxo-refatoracao.gif) |
-| 7. Triagem e bug fix | quando não invocar a wiki, e quando o bug fix entra | [ver](https://raw.githubusercontent.com/gsferro/laravel-ai-skills/main/art/fluxo/fluxo-triagem.gif) |
-| 8. Wiki existente | retomar, v2, sobrescrever, wiki antiga sem `00` | [ver](https://raw.githubusercontent.com/gsferro/laravel-ai-skills/main/art/fluxo/fluxo-retomada.gif) |
-| 9. Host sem plugins | degradação declarada no `03`, nunca silenciosa | [ver](https://raw.githubusercontent.com/gsferro/laravel-ai-skills/main/art/fluxo/fluxo-degradado.gif) |
-
-</details>
-
-O exemplo (cupom de desconto) é **ilustrativo**: os quadros seguem os `SKILL.md`, mas os números dentro
-deles (RQ, CT, testes) não são medição. A fonte normativa continua sendo cada `SKILL.md`. Os GIFs são
-acelerados (1,8×). Para regerar vídeo e GIFs depois de mudar a demo: [`art/fluxo/gravar.mjs`](art/fluxo/gravar.mjs).
-
-**O site** ([`site/`](site/)) usa o mesmo toolchain, tema e forma de publicação do site do
-[filament-starter-kit-easy](https://gsferro.github.io/filament-starter-kit-easy/): Astro Starlight,
-publicado pelo GitHub Actions ([`.github/workflows/pages.yml`](.github/workflows/pages.yml)). As páginas
-não são escritas à mão: o [`site/gerar.mjs`](site/gerar.mjs) monta cada uma a partir deste README, do
-README de cada skill, do CHANGELOG e do README dos experimentos. Corrija o README e o site acompanha.
-Prévia local: `cd site && npm ci && npm run dev`.
-
-## 📚 Skills desta coletânea
-
-| Skill | Versão | O que faz | Quando é invocada |
-|---|---|---|---|
-| **[feature-wiki](.ai/skills/feature-wiki/README.md)** | 4.2.1 | Cria a wiki antes de implementar: requisito, PRD, ADR e progresso. Delega testes, revisão independente e QA por capacidades do host. Pode gerar o `08` opcional após o step 10, com roteiro manual rastreado à especificação. | ao iniciar qualquer feature nova, ou uma refatoração larga |
-| **[feature-test-design](.ai/skills/feature-test-design/README.md)** | 1.17.4 | Deriva casos de teste **que matam defeito**, a partir do requisito e nunca do plano: costuras de teste declaradas, técnica formal por regra, checklist de taxonomia, Gherkin pt-BR e gate de falsificabilidade por mutantes, com a asserção que mata cada um. Fornece o oráculo, sem escrever o `08`. | step 7 da `feature-wiki`, no destino 3 do quality gate, ou para regressão de bug |
-| **[feature-quality-gate](.ai/skills/feature-quality-gate/README.md)** | 1.9.1 | **QA no agente**: confronta requisito × plano × app rodando, detecta omissão silenciosa, audita wiki × código × docs × rules e o `08` opcional em **L8**, dentro das 12 dimensões. Roteia achados; com dimensão não verificada, o veredito máximo é `APROVADO COM DÉBITO`. | step 11 da `feature-wiki`, depois da revisão do diff (9) e da reconciliação (10), **antes do PR** |
-| **[requirement-to-rule](.ai/skills/requirement-to-rule/README.md)** | 1.5.0 | Transforma decisão/restrição do requisito em **Project Rule** do Laravel Boost (`.ai/rules/`), com um prompt de aprovação do usuário; gera e prova o teste `arch()` quando a rule é mecânica | step 12 da `feature-wiki` (dona única do step) ou sob pedido |
-| **[feature-tickets](.ai/skills/feature-tickets/README.md)** | 1.1.1 | Fatia a wiki em **tickets verticais** — `RQ` do `00` + CT do `04` que ficam verdes + passos do `01` + bloqueio + status — quando o plano não cabe numa sessão; um ticket por sessão nova; quadro gerado por script (`07-tickets/README.md`, `wikis/specs/INDEX.md`); expand–contract para refatoração larga. O `08` opcional é único por feature, depois do último ticket `concluído`. | **só pelo usuário** (`/feature-tickets`; a skill tem `disable-model-invocation: true`). O step 8 da `feature-wiki` sugere quando o plano não cabe numa sessão. Todas as invocações: [Como chamar](.ai/skills/feature-tickets/README.md#como-chamar) |
-
-O ciclo completo: **planejar** (`feature-wiki`, steps 0–6) → **especificar teste** (`feature-test-design`, step 7) → **fatiar** (`feature-tickets`, step 8 — **só quando o plano não cabe numa sessão**) → **executar** (Ponytail; os passos do `01`, ou um ticket por sessão) → **comunicar** (Caveman) → **testar** (Pest 5) → **revisar o diff** (step 9) → **reconciliar** (step 10) → **gerar e conferir o `08`, se decidido** (sem número) → **validar** (`feature-quality-gate`, step 11) → **memorizar** (`requirement-to-rule`, step 12).
-
-O fluxo da `feature-wiki` 4.2.1 mantém a numeração da 4.0.0, com a da 3.x em "era N":
-
-```mermaid
-flowchart TD
-    S03["0–3 · Captura<br/>requisito e pesquisa"] --> S4["4 · Cria 00–03<br/>entrevista em três raias"]
-    S4 --> S5["5 · Revisão profunda<br/>premissas × código"]
-    S5 --> S6["6 · Ponytail<br/>corta o 01 e o 02"]
-    S6 --> S7["7 · Deriva 04/05<br/>era parte do step 4"]
-    S7 --> D{"Cabe numa<br/>sessão?"}
-    D -- sim --> IMP["Implementação<br/>passos do 01"]
-    D -- não --> S8["8 · Fatiar em tickets<br/>feature-tickets, condicional"]
-    S8 --> IMPT["Implementação<br/>um ticket por sessão"]
-    IMP --> S9["9 · Revisão do diff<br/>era 6.5"]
-    IMPT --> S9
-    S9 --> S10["10 · Reconciliação<br/>era 7"]
-    S10 --> D08{"Roteiro manual: sim?"}
-    D08 -- sim --> RM08["Roteiro manual 08<br/>sem número, opcional"]
-    RM08 --> S11["11 · Quality gate e PR<br/>era 8"]
-    D08 -- não --> S11
-    S11 --> S12["12 · Candidatos a rule<br/>era 9, delegado"]
-    classDef movido fill:#dbeafe,stroke:#2563eb,stroke-width:2px,color:#0b1f44
-    classDef condicional stroke-dasharray:5 4
-    class S7 movido
-    class S8,RM08 condicional
-```
-
-A derivação dos casos de teste saiu do step 4 e virou o 7, **depois** do corte do Ponytail: o `04`
-deixa de herdar o que o Ponytail remove do plano. Vindo da 3.x? Veja
-[Atualizar da 3.x para a 4.0](#-atualizar-da-3x-para-a-40).
-
-### Sub-agentes da esteira × modelo (referência)
-
-No Claude Code, a `feature-wiki` (desde a 3.5.0) despacha tarefas para sub-agentes com o modelo roteado por
-**complexidade** (quanto raciocínio a tarefa exige) e por **cegueira** (o que o executor não pode ter
-visto para o resultado valer como prova). A tabela abaixo é a referência do que cada rota usa; os
-aliases (`haiku`, `sonnet`, `opus`) resolvem sempre para a geração corrente de cada família.
-
-| Rota / agente | Skill dona | Alias | Modelo Claude (geração atual) | Tier | Ferramentas | Cegueira | Hook (perfil do `guarda-subagente.sh`) |
-|---|---|---|---|---|---|---|---|
-| `mecânico` | — (`general-purpose` + `model`) | `haiku` | Claude Haiku 4.5 | econômico | leitura + Bash | — | — (sem hook) |
-| `construtor` | — (`general-purpose` + `model`) | `sonnet` | Claude Sonnet 5 | intermediário | tudo | não edita `00`, `04`, `05`; com tickets, recebe só a fatia | — (sem hook: contrato por prompt) |
-| `analista` | — (`general-purpose` + `model`) | `opus` | Claude Opus 5 | topo | leitura + Bash | conforme a tarefa | — (sem hook) |
-| `Explore` (built-in) | — | `sonnet` recomendado | Claude Sonnet 5 | intermediário | leitura | — | — (fallback declarado: `mecânico` ou `general-purpose` com `model: sonnet`) |
-| `fw-revisor-diff` | `feature-wiki` | `opus` | Claude Opus 5 | topo | leitura + Bash, **sem Edit/Write** | não recebe `01`, `03`; o diff chega sem `wikis/` | `revisor-diff`: nega ler `01`/`03`, `git diff` sem `':(exclude)wikis'` e alterar a árvore |
-| `fw-executor-ct` | `feature-wiki` | `sonnet` | Claude Sonnet 5 | intermediário | tudo, sob contrato; `maxTurns` 40 | não lê `01`/`02`; lê `app/` só para nomes; não altera código de aplicação | `executor-ct`: nega ler `01`/`02` e editar `app/`, `database/migrations/`, `00`, `03`, `04`, `05`, `07-tickets/` |
-| `fw-executor-ctb` | `feature-wiki` | `sonnet` | Claude Sonnet 5 | intermediário | tudo, sob contrato; `maxTurns` 60 | não altera código de aplicação nem o `05` | `executor-ctb`: nega editar os mesmos caminhos do `executor-ct` |
-| `fw-adversario-ct` | `feature-test-design` | `opus` | Claude Opus 5 | topo | leitura, **sem Edit/Write/Bash** | recebe só `00` + `04`/`05` (+ `wikis/glossario.md`) | `adversario-ct`: nega ler fora do `00`, `04`, `05`, glossário e arquivos das skills |
-| `fw-qa-gate` | `feature-quality-gate` | `opus` | Claude Opus 5 | topo | tudo menos Edit/Write/NotebookEdit (herda MCP) | não recebe a conversa; devolve o `06` entre `<<<06` e `>>>06` | `qa-gate`: nega alterar a árvore (lê a wiki inteira, por desenho) |
-| sessão principal | — | o da sessão | o que o usuário escolheu (Fable 5.1, Opus 5…) | — | — | orquestra, decide, audita | — |
-| `/code-review` (nativo do Claude Code) | — | o da sessão, por padrão | — | — | isolado por construção | não vê a conversa | — |
-
-**O que é construção e o que é heurística.** Desde a `feature-wiki` 4.0.0, os cinco agentes `fw-*`
-declaram um hook `PreToolUse` que roda `feature-wiki/scripts/guarda-subagente.sh` com o perfil da
-última coluna, antes de cada ferramenta. Em `Read`, `Grep`, `Glob`, `Edit` e `Write` (e `MultiEdit`,
-`NotebookEdit`) a cegueira e a não-edição são **por construção**: o path é comparado com o perfil, e a
-ferramenta nem roda. No `Bash`, a cobertura é **heurística**, por padrão de comando: pega `cat` do `01`,
-`git diff` sem excluir `wikis/`, `rm`, `sed -i`, `git stash`, redirecionamento para dentro do
-repositório; não pega escrita por interpretador (`php -r`), PowerShell nem corpo de heredoc. Ferramenta
-MCP herdada não passa pelo hook. E tudo isso **depende do hook instalado**: agente antigo em
-`.claude/agents/` (sem o bloco `hooks:`), agente não copiado ou o fallback `general-purpose` voltam à
-cegueira por instrução — as rotas `mecânico`, `construtor` e `analista` não têm hook nenhum. No
-Windows, os cinco agentes pedem o **Git Bash**: sem ele, o hook roda no PowerShell e nega toda
-ferramenta, o agente para e a sessão cai no fallback (ver
-[Hooks dos agentes e scripts](#hooks-dos-agentes-e-scripts-onde-precisam-estar)). No revisor
-do diff e no quality gate há um sinal a mais: a sessão compara o `git status --porcelain` de antes e de
-depois — sinal, não prova. O que cada perfil nega, o que não cobre e o teste ao vivo estão no README da
-`feature-wiki`, em [O hook dos agentes](.ai/skills/feature-wiki/README.md#o-hook-dos-agentes) e
-[Teste do hook](.ai/skills/feature-wiki/README.md#teste-do-hook). O teste ao vivo ainda não rodou numa
-feature real; o contrato foi conferido alimentando o script com JSON de `PreToolUse`, e o CI repete um
-smoke test a cada push.
-
-**Tier é o conceito portável; o alias é a implementação Claude.** Em outro host ou provedor, o
-projeto mapeia `econômico / intermediário / topo` para os modelos que tiver. Cada disparo registra
-o modelo **efetivamente** usado em `## Despachos` do `03-progresso.md` — e, desde a 4.0.0, o custo
-(tokens · duração) que o host reporta —, então o custo de operar é medível por feature, seja qual for
-o provedor. O `maxTurns` dos executores é hipótese a calibrar: nenhum despacho registrou turnos.
-Instalação dos agentes: `cp .ai/skills/*/agents/*.md .claude/agents/` (ver
-[Como Instalar no Claude Code](#-como-instalar-no-claude-code)).
-
-> Medição de referência (2026-09-21, feature FERRO-830 no `demo-wiki`, esteira completa até o
-> quality gate ciclo 1): a maior parte do custo de sub-agente foi `sonnet` construindo; os
-> retornos `haiku` com defeito só foram pegos por amostragem; os achados mais graves do `04`
-> vieram do `opus` **cego** revisando o que outro `opus` derivou; e o quality gate cego devolveu
-> `REPROVADO → especificação` com perguntas de requisito que ninguém tinha feito e **achados
-> contra a própria sessão** (número sem comando; degradação declarada falsa). A cegueira pesou
-> mais que o modelo. Os números e o registro completo estão em
-> [*Validado em campo*](.ai/skills/feature-wiki/references/casos-medidos.md#validado-em-campo--2026-09-21-feature-completa-no-demo-wiki),
-> nas `references/` da `feature-wiki`.
-
-### Por que a derivação do teste virou skill própria
-
-O `04-casos-de-teste.md` era escrito logo depois do PRD, pelo mesmo agente, para *"validar os
-passos do PRD"*. É a direção invertida: o PRD é a **interpretação** do requisito, e testar a
-interpretação a confirma.
-
-Uma auditoria de 9 wikis reais desta coletânea (125 casos de teste) mostrou o efeito: pouco mais
-da metade dos casos caía nos arquétipos que o próprio template nomeava, e técnica formal — valor
-limite, tabela de decisão, pairwise — praticamente não aparecia. Os números estão no README da
-skill, em [O que a auditoria mediu](.ai/skills/feature-test-design/README.md#o-que-a-auditoria-mediu).
-
-A troca foi medida em experimento controlado: 18 defeitos plantados **antes** de qualquer conjunto
-existir, julgados por um agente cego que exige citação literal da assertion que mata cada defeito.
-Resultado por rodada, da baseline à versão atual, em
-[`experimentos/`](experimentos/README.md#histórico).
-
-A causa não era desleixo: o critério de suficiência da skill era *"todo método público tem 1 CT,
-cada branch tem um CT"* — cobertura de um **código que ainda não existe** quando o `04` é escrito.
-Isso obriga o agente a imaginar a implementação e testá-la.
-
-### Onde está cada documentação
-
-Cada skill tem **dois arquivos com públicos diferentes** — o `README.md` explica para a pessoa; o `SKILL.md` instrui o agente. Procedimento não é duplicado entre eles. As cinco têm também `references/`: arquivos **para o agente, sob demanda**, que o `SKILL.md` manda abrir antes da ação que depende deles (templates, tabelas, comandos, casos medidos). Quatro têm `scripts/`: checagens mecânicas que o agente **roda** e cuja saída julga — silêncio é OK —, em vez de reescrever grep. Os gates e as proibições ficam no `SKILL.md`.
-
-| Skill | Para você ler | Para o agente seguir | Para o agente, sob demanda | Scripts que o agente roda |
-|---|---|---|---|---|
-| feature-wiki | [README](.ai/skills/feature-wiki/README.md) — por quê, os arquivos que ela cria, quando usar, [como chamar os tickets](.ai/skills/feature-wiki/README.md#feature-fatiada--como-chamar-os-tickets), [numeração dos steps 3.x → 4.0.0](.ai/skills/feature-wiki/README.md#numeração-dos-steps--3x--400), dependências, instalação dos agentes e [o hook](.ai/skills/feature-wiki/README.md#o-hook-dos-agentes), limites | [SKILL.md](.ai/skills/feature-wiki/SKILL.md) | [`references/`](.ai/skills/feature-wiki/references/) — templates `00`–`03`, entrevista em três raias, glossário, padrão de log, pesquisa do step 3, roteamento, Pest 5, citações, casos medidos | [`scripts/`](.ai/skills/feature-wiki/scripts/) — rastreabilidade, checkbox sem evidência, citações, IDs de CT, conformidade com rules, o lançador `pestw.cmd` e o hook `guarda-subagente.sh` |
-| feature-test-design | [README](.ai/skills/feature-test-design/README.md) — o problema medido, o pipeline de 8 passos (0 a 7), costuras de teste e perguntas em raias, **por que Gherkin sem runner**, a camada Livewire que faltava | [SKILL.md](.ai/skills/feature-test-design/SKILL.md) | [`references/`](.ai/skills/feature-test-design/references/) — técnicas por regra, taxonomia, templates `04`/`05`, mutation testing, `pest-plugin-browser` (fonte única da coletânea) | — |
-| feature-quality-gate | [README](.ai/skills/feature-quality-gate/README.md) — quando usar, limites, dependências + **estudo de viabilidade** (pesquisa de mercado, lacuna verificada, critério eliminatório) | [SKILL.md](.ai/skills/feature-quality-gate/SKILL.md) | [`references/`](.ai/skills/feature-quality-gate/references/) — template do `06`, delegação ao `qa-skills` e Playwright MCP | [`scripts/`](.ai/skills/feature-quality-gate/scripts/) — dark mode e K1 (os da dimensão A e L são da `feature-wiki`) |
-| requirement-to-rule | [README](.ai/skills/requirement-to-rule/README.md) — por quê, quando usar/não usar, limites, dependências | [SKILL.md](.ai/skills/requirement-to-rule/SKILL.md) | [`references/`](.ai/skills/requirement-to-rule/references/) — coleta e apresentação, enforcement por `arch()`, índice e `record-rule` | [`scripts/`](.ai/skills/requirement-to-rule/scripts/) — `prova-arch.sh`, a prova de que o `arch()` pega |
-| feature-tickets | [README](.ai/skills/feature-tickets/README.md) — por que existe, quando usar, **[como chamar](.ai/skills/feature-tickets/README.md#como-chamar)** (todas as invocações, com custo e saída real), limites, dependências | [SKILL.md](.ai/skills/feature-tickets/SKILL.md) | [`references/`](.ai/skills/feature-tickets/references/) — template do ticket, exemplo de fatiamento, expand–contract, despacho e fechamento, visualização | [`scripts/`](.ai/skills/feature-tickets/scripts/) — `indice.sh` (quadros, `--status`, `--check`) e `espelho-gh.sh` |
-
-> Histórico de evolução das skills: [CHANGELOG.md](CHANGELOG.md)
-
-### Como as regras destas skills nascem
-
-Não por releitura de escrivaninha. Cada regra tem um **defeito medido** por trás, num experimento
-controlado: requisito com ambiguidades plantadas → catálogo de mutantes escrito **antes** de
-qualquer conjunto de teste existir → braços independentes sem contexto compartilhado → **juiz cego**
-com citação literal obrigatória → materialização em Pest contra a mesma implementação.
-
-O material completo — protocolo, catálogos, oráculo fixo, prompt do juiz, conjuntos julgados e
-vereditos de cada rodada — vive em **[`experimentos/`](experimentos/README.md)**, e é o que permite repetir
-a medição a cada evolução em vez de discutir a mudança.
-
-### Limites e o que ainda não foi medido
-
-- **Roteiro de teste manual (2026-10-20)**: medidos só a pergunta do step 4 e a não regressão do
-  `04`, a qualidade do `08` e a L8, num host (Codex) e N = 1 ([Parte 1](experimentos/2026-10-20-roteiro-manual/RELATORIO.md),
-  [Parte 2](experimentos/2026-10-20-roteiro-manual/RELATORIO-PARTE-2.md)). As correções 4.2.1 (template) e 1.9.1 (L8)
-  têm só réplica exploratória ou nenhuma; RM pela aplicação e Claude Code não foram medidos.
-
-- **As versões de 2026-09-26/27 não foram medidas.** A `feature-wiki` 3.6.0 e 4.0.0, a
-  `feature-test-design` 1.15.0 e 1.16.0, o gate 1.7.0, a `requirement-to-rule` 1.4.0 e a
-  `feature-tickets` 1.0.0 saíram sem rodada do protocolo. As sete rodadas que faltam, com tags de partida
-  e critério, estão em [Rodadas pendentes](experimentos/README.md#rodadas-pendentes).
-- **Os limiares novos são hipóteses a calibrar**, tirados de uma única feature medida: 18 `RQ` ou 60
-  CT para sugerir o fatiamento, 30 perguntas na entrevista, poda de rule em 3 features seguidas,
-  `maxTurns` dos executores.
-- **O corpo de três `SKILL.md` passa de 500 linhas**, o alvo do spec Agent Skills: `feature-wiki`,
-  `feature-quality-gate` e `feature-test-design`. Descer mais exigiria parafrasear regra; o piso de cada
-  um está no [CHANGELOG](CHANGELOG.md).
-- **A cegueira dos agentes é por construção só nas ferramentas de arquivo**; no `Bash` é heurística, e
-  tudo depende do hook instalado ([o que é construção e o que é heurística](#sub-agentes-da-esteira--modelo-referência)).
-- **O `APROVADO` do quality gate só existe no perfil Completo.** Nos perfis Mínimo e Padrão o teto é
-  `APROVADO COM DÉBITO`, de propósito: não bloqueia nada, declara o que não foi verificado.
-- **O espelho dos tickets no GitHub Projects** (`espelho-gh.sh --aplicar`) só rodou contra um simulador
-  do `gh`, nunca contra o GitHub real.
-
----
-
-## 🏗️ Estrutura do Repositório (Como criar novas Skills)
-
-As skills seguem o [spec Agent Skills](https://agentskills.io/specification). Para que o Laravel Boost e o Claude Code as encontrem, cada uma vive numa pasta própria dentro de `.ai/skills/`:
-
-```text
-.ai/
-└── skills/
-    ├── nome-da-sua-skill/          ← o nome da pasta é o `name` do frontmatter
-    │   ├── SKILL.md                ← obrigatório: frontmatter + instruções para o agente
-    │   ├── README.md               ← opcional: explicação para a pessoa
-    │   ├── references/             ← opcional: arquivos que o SKILL.md manda o agente abrir sob demanda
-    │   │   └── tema.md             ←   um nível só: references/tema.md, sem subpasta
-    │   ├── scripts/                ← opcional: checagens que o SKILL.md manda rodar (spec: scripts/)
-    │   │   └── confere.sh          ←   bash, LF, PHP embutido; silêncio + exit 0 = OK
-    │   └── agents/                 ← opcional: sub-agentes da skill (convenção desta coletânea, não do spec)
-    │       └── nome-do-agente.md   ←   o Claude Code só os lê em .claude/agents/ — ver a instalação
-    └── outra-skill/
-        └── SKILL.md
-```
-
-O `boost:add-skill` copia a pasta **inteira** de cada skill (menos arquivos `.php`) para
-`.ai/skills/<skill>/` do projeto; do `SKILL.md`, o Boost lê só o `name` e a `description`. Por isso
-os scripts desta coletânea são `.sh` com a lógica em PHP embutido: um `.php` não chegaria ao projeto,
-e todo projeto Laravel tem `php`. O contrato de saída é o mesmo em todos: silêncio + exit 0 = OK; uma
-linha `arquivo:linha: mensagem` por achado + exit 1; erro de uso ou de ambiente no stderr + exit 2. O
-[`.gitattributes`](.gitattributes) fixa os `.sh` em LF (com `core.autocrlf=true` o checkout os
-converteria para CRLF, e o bash quebra) e guarda o `pestw.cmd` sem conversão (`-text`), com os bytes
-CRLF no próprio blob: o `boost:add-skill` não faz checkout, baixa o blob, e `text eol=crlf` o
-entregaria em LF.
-
-Fora de `.ai/`, o repositório guarda **[`experimentos/`](experimentos/README.md)** (protocolo e
-rodadas medidas) e **`estudos/`** (análises comparativas datadas). Nenhum dos dois é instalado
-pelo Boost — são o registro de por que cada regra existe.
-
-**Convenção desta coletânea**: cada arquivo tem um público.
-
-| Arquivo | Público | Conteúdo | Custo de contexto |
-|---|---|---|---|
-| `SKILL.md` | **agente** | gates, obrigações, proibições, a sequência de passos, checklist | o frontmatter (`name` + `description`) está em toda sessão, para o agente decidir invocar; o corpo carrega quando a skill é ativada |
-| `references/` | **agente** | templates, tabelas, comandos, exemplos, casos medidos — nunca um gate ou proibição que não esteja também no corpo | só quando o `SKILL.md` manda: *"antes de X, leia `references/Y.md`"* |
-| `scripts/` | **agente** (roda, não lê) | checagens mecânicas: o agente julga a saída, em vez de reescrever o grep | só a saída do script — silêncio quando está tudo certo |
-| `agents/` | **Claude Code** | sub-agentes com modelo e ferramentas restritos | só no despacho, depois de copiados para `.claude/agents/` |
-| `README.md` | **pessoa** | por que existe, quando usar, dependências com versão mínima, limites | **zero** — nenhum agente o carrega por conta própria |
-
-A regra que evita duplicação: **procedimento vive apenas no `SKILL.md`** (e nas `references/` que ele manda abrir). O `README.md` explica o *porquê* e o *quando*, nunca repete o *como*.
-
-### Regras importantes para o arquivo `SKILL.md`
-
-Todo `SKILL.md` começa com um cabeçalho **YAML** delimitado por `---`. É o que descreve a skill para o agente.
-
-**Exemplo prático:**
-```markdown
----
-name: form-requests-padronizados
-description: >
-  Valida dados de entrada com Form Requests isolados no domínio do projeto Laravel.
-  Invoque ao criar ou alterar endpoint, action ou componente que recebe dados do
-  usuário, e quando encontrar validação dentro de controller. Palavras-chave: Form
-  Request, validação, rules(), messages(), make:request.
-license: MIT
-compatibility: Projeto Laravel 10 ou superior.
-metadata:
-  version: "1.0.0"
-  requires: "laravel/framework>=10.0"
----
-
-# Form Requests padronizados
-
-- Sempre utilize o comando `php artisan make:request`.
-- Nunca faça validações diretamente dentro das Controllers.
-- Antes de escrever as mensagens de erro, leia `references/mensagens.md`: o método `messages()`
-  segue o formato dele.
-```
-
-- **`name`**: igual ao nome da pasta; até 64 caracteres, minúsculas, dígitos e hífens, sem hífen
-  nas pontas nem duplo.
-- **`description`**: até 1024 caracteres, dizendo **o que** a skill faz e **quando** invocar, com
-  as palavras-chave de gatilho. É o texto que o agente lê em toda sessão; release note e
-  procedimento vão para o README e para o corpo.
-- **`license`**: `MIT`, a licença do repositório.
-- **`compatibility`** (opcional, até 500 caracteres): só exigência real de ambiente — Boost com MCP,
-  versão do Pest, sub-agentes — e o que degrada sem ela.
-- **`metadata`** (mapa de texto para texto): `version`, convenção desta coletânea — **nunca**
-  `version:` no topo, que o validador reprova —, e `requires`, as versões mínimas de outras
-  skills e pacotes, separadas por `;`.
-- **Caminhos**: arquivo da própria skill, relativo à pasta dela (`references/mensagens.md`).
-  Arquivo de outra skill, `{skills}/<skill>/…`, onde **`{skills}`** é o primeiro dos três
-  diretórios de instalação — `.ai/skills/`, `.claude/skills/`, `~/.claude/skills/` — que **contém a
-  skill citada** (não o primeiro que existe: `.ai/skills/` pode existir sem ela). Link para fora da
-  skill (`experimentos/`, `estudos/`, outra skill) vai em URL absoluta do repositório: o relativo
-  quebra quando a skill é instalada num projeto.
-- **Campo fora do spec**: o validador reprova. Esta coletânea usa um só, `disable-model-invocation:
-  true` (extensão do Claude Code, na `feature-tickets`), e o CI o tolera por uma lista fechada.
-- **Tamanho**: o spec recomenda corpo abaixo de 500 linhas, com o resto em `references/`. É
-  recomendação, não regra do validador.
-
-Para conferir, rode o mesmo validador que o CI deste repositório
-([`.github/workflows/skills-ref.yml`](.github/workflows/skills-ref.yml)) roda em cada push e pull
-request — o pacote npm `skills-ref` 0.1.5, port não oficial em TypeScript do `skills-ref`, a
-biblioteca de referência do spec (Python, em
-[agentskills/agentskills](https://github.com/agentskills/agentskills/tree/main/skills-ref)). As
-constantes conferidas batem com as da biblioteca Python (64 / 1024 / 500 caracteres e os mesmos
-campos permitidos); as duas se declaram só para demonstração:
-
-```bash
-npx -y skills-ref@0.1.5 validate .ai/skills/nome-da-sua-skill
-```
-
-O CI tem ainda um segundo job, para os `scripts/`: `bash -n` em cada `.sh`, nenhum `.sh` com CR, o
-`pestw.cmd` em CRLF e um smoke test do hook dos agentes com PHP: nega/permite por perfil, e o bloco
-`hooks:` de cada agente — um evento só, `PreToolUse`, com o matcher das oito ferramentas, o bloco
-idêntico nos cinco além do perfil, e o comando, que tem de achar o script e falhar fechado sem ele. O
-comando roda com `sh -c` no bash do Linux. Um terceiro job, em `windows-latest`, roda o mesmo comando
-de cada agente com `pwsh -NoProfile -Command` e `powershell -NoProfile -Command` (5.1) — o caso do
-Windows sem Git Bash: com um JSON que o bash permite, tem de sair com 2. É o teste que trava o falha
-fechado fora do bash, e roda no Windows porque é lá que o caso existe: no Linux o `pwsh` tem `exec`
-(`Switch-Process`), que troca o processo pelo `sh`, e o comando segue o código do script — medido no
-runner ubuntu, que saiu com 0 na primeira versão deste teste.
-
----
-
-## ⚙️ Como Instalar no Laravel Boost 2.0
-
-Para instalar **todas as skills de uma vez**, sem prompt de seleção, execute na raiz do seu projeto Laravel:
-
-```bash
-php artisan boost:add-skill gsferro/laravel-ai-skills --all
-```
-
-Isso copia a pasta **inteira** de cada uma das cinco skills — `SKILL.md`, `README.md`,
-`references/`, `scripts/` e `agents/`; nada `.php` — para `.ai/skills/<skill>/` do seu projeto. Se o projeto
-tem `boost.json`, o próprio `add-skill` termina chamando o `boost:update`, que sincroniza as skills
-para a pasta de cada agente configurado no Boost (comportamento do Boost 2.10; o do Claude Code
-está em [Como Instalar no Claude Code](#-como-instalar-no-claude-code)). Rodar o `boost:update` à
-mão só é preciso se o `add-skill` terminou com erro — e, se o erro foi
-[`ProcessTimedOutException`](#se-o-comando-terminar-com-processtimedoutexception), só depois do
-ajuste descrito lá, senão ele repete o mesmo timeout:
-
-```bash
-php artisan boost:update
-```
-
-### Instalação seletiva
-
-Sem o `--all`, o comando abre um prompt para você escolher quais skills instalar:
-
-```bash
-php artisan boost:add-skill gsferro/laravel-ai-skills
-```
-
-Ou escolha direto pelo nome (o `--skill` aceita repetição):
-
-```bash
-php artisan boost:add-skill gsferro/laravel-ai-skills \
-  --skill=feature-wiki --skill=feature-test-design --skill=feature-quality-gate
-```
-
-> **Atenção**: as skills são encadeadas pela wiki. A `feature-test-design`, a `feature-quality-gate`
-> e a `feature-tickets` leem o `00-requisito.md` que a `feature-wiki` cria — é o oráculo delas —, e
-> instalar qualquer uma sem a `feature-wiki` não funciona. A `requirement-to-rule` lê `01`, `02`, `03`
-> e o checklist de taxonomia do `04`. No Claude Code, o hook dos cinco agentes `fw-*` — inclusive o
-> `fw-adversario-ct` da `feature-test-design` e o `fw-qa-gate` da `feature-quality-gate` — é um script
-> da `feature-wiki`: sem o arquivo, o hook recusa as ferramentas cobertas por ele
-> ([Hooks dos agentes e scripts](#hooks-dos-agentes-e-scripts-onde-precisam-estar)). A
-> `feature-tickets` é opcional: só entra quando uma feature não cabe numa sessão.
-
-As versões mínimas entre elas vêm do `metadata.requires` de cada `SKILL.md` e valem quando a
-dependência está presente. O que é obrigatório e o que só degrada está na seção *Dependências* do
-README de cada skill.
-
-| Skill | `metadata.requires` |
-|---|---|
-| `feature-wiki` 4.2.1 | `feature-test-design>=1.17.0; feature-quality-gate>=1.9.1; laravel/boost>=2.4.12` |
-| `feature-test-design` 1.17.4 | `feature-wiki>=4.1.0` |
-| `feature-quality-gate` 1.9.1 | `feature-wiki>=4.2.0` |
-| `requirement-to-rule` 1.5.0 | `laravel/boost>=2.4.12; feature-wiki>=4.1.0` |
-| `feature-tickets` 1.1.1 | `feature-wiki>=4.1.0; feature-test-design>=1.17.0` |
-
-Na prática, instale as cinco juntas, na mesma versão da coletânea: a `feature-wiki` 4.0.0 renumerou
-os steps, e as outras quatro citam os números novos (step 7 = derivação do `04`, 8 = tickets,
-9 = revisão do diff, 10 = reconciliação, 11 = quality gate, 12 = rules); o hook dos agentes das
-outras skills é um script dela. O `laravel/boost` 2.4.12 é a versão em que nasceram as Project Rules
-e a tool `record-rule`.
-
-### Todas as opções do `boost:add-skill`
-
-| Opção | O que faz |
-|---|---|
-| `--all` | instala todas as skills do repositório, sem prompt |
-| `--list` | apenas lista as skills disponíveis, sem instalar |
-| `--skill=NOME` | instala skills específicas (repetível) |
-| `--force` | sobrescreve skills já existentes |
-| `--skip-audit` | pula a auditoria de segurança do Boost |
-
-Assinatura completa:
-
-```text
-php artisan boost:add-skill [--list] [--all] [--skill [SKILL]] [--force] [--skip-audit] [--] [<repo>]
-```
-
-> Após instalar, veja [Padrão de Commit](#-padrão-de-commit-ao-instalaratualizar-skills).
-
-### Se o comando terminar com `ProcessTimedOutException`
-
-Em projeto grande, o `boost:add-skill` pode encerrar com:
-
-```text
-The process "php artisan test --list-tests" exceeded the timeout of 60 seconds.
-```
-
-**As skills já foram instaladas em `.ai/skills/`** — a tabela `Skills installed` é impressa
-**antes** da exceção, e o passo que estoura é posterior à cópia dos arquivos. Confira as versões —
-ficam em `metadata.version`, indentadas no frontmatter, por isso o padrão aceita espaço antes (e
-também acha uma skill antiga, com `version:` no topo) — e siga:
-
-```powershell
-Select-String -Path .ai\skills\*\SKILL.md -Pattern '^\s*version:'
-```
-
-```bash
-grep -Hn '^[[:space:]]*version:' .ai/skills/*/SKILL.md
-```
-
-**O que não foi feito é a sincronização com as pastas dos agentes** (`.claude/skills/` e as
-guidelines). O `php artisan test --list-tests` que estoura roda **dentro** do `boost:update` que o
-`add-skill` chama: com as guidelines ativas no `boost.json`, o Boost detecta se o projeto tem
-testes antes de gravar guidelines e skills, com o timeout padrão de 60 s (Boost 2.10). Por isso
-**rodar o `boost:update` de novo repete o mesmo erro**. Defina antes a chave que dispensa a
-detecção — `enforce_tests`, override de config não documentado na doc do Boost (laravel/boost
-PR #767):
-
-```bash
-php artisan vendor:publish --tag=boost-config
-# em config/boost.php, dentro do array: 'enforce_tests' => true,
-# (true: as guidelines mandam o agente escrever testes; false: não mandam)
-php artisan boost:update
-```
-
-Com a chave definida, o Boost usa o valor dela e não roda o `test --list-tests`. A alternativa é
-espelhar à mão, como no caso *Sem `boost.json`* de [Como Instalar no Claude
-Code](#-como-instalar-no-claude-code).
-
-O `--skip-audit` **não** evita esse timeout: quem estoura não é a auditoria. Para saber se a
-descoberta de testes do projeto é lenta ou está travando — o que vale investigar por si só —
-meça direto: `Measure-Command { php artisan test --list-tests | Out-Null }`.
 
 ---
 
@@ -856,6 +466,134 @@ Para que o Claude Code use estas regras de arquitetura em **qualquer diretório*
 
 ---
 
+## ⚙️ Como Instalar no Laravel Boost 2.0
+
+Para instalar **todas as skills de uma vez**, sem prompt de seleção, execute na raiz do seu projeto Laravel:
+
+```bash
+php artisan boost:add-skill gsferro/laravel-ai-skills --all
+```
+
+Isso copia a pasta **inteira** de cada uma das cinco skills — `SKILL.md`, `README.md`,
+`references/`, `scripts/` e `agents/`; nada `.php` — para `.ai/skills/<skill>/` do seu projeto. Se o projeto
+tem `boost.json`, o próprio `add-skill` termina chamando o `boost:update`, que sincroniza as skills
+para a pasta de cada agente configurado no Boost (comportamento do Boost 2.10; o do Claude Code
+está em [Como Instalar no Claude Code](#-como-instalar-no-claude-code)). Rodar o `boost:update` à
+mão só é preciso se o `add-skill` terminou com erro — e, se o erro foi
+[`ProcessTimedOutException`](#se-o-comando-terminar-com-processtimedoutexception), só depois do
+ajuste descrito lá, senão ele repete o mesmo timeout:
+
+```bash
+php artisan boost:update
+```
+
+### Instalação seletiva
+
+Sem o `--all`, o comando abre um prompt para você escolher quais skills instalar:
+
+```bash
+php artisan boost:add-skill gsferro/laravel-ai-skills
+```
+
+Ou escolha direto pelo nome (o `--skill` aceita repetição):
+
+```bash
+php artisan boost:add-skill gsferro/laravel-ai-skills \
+  --skill=feature-wiki --skill=feature-test-design --skill=feature-quality-gate
+```
+
+> **Atenção**: as skills são encadeadas pela wiki. A `feature-test-design`, a `feature-quality-gate`
+> e a `feature-tickets` leem o `00-requisito.md` que a `feature-wiki` cria — é o oráculo delas. Sem a
+> `feature-wiki`, cada uma para e pede o requisito, ou segue em modo degradado (por exemplo, com um
+> `00` mínimo de comportamento já acordado), conforme o `SKILL.md` dela. A `requirement-to-rule` lê `01`, `02`, `03`
+> e o checklist de taxonomia do `04`. No Claude Code, o hook dos cinco agentes `fw-*` — inclusive o
+> `fw-adversario-ct` da `feature-test-design` e o `fw-qa-gate` da `feature-quality-gate` — é um script
+> da `feature-wiki`: sem o arquivo, o hook recusa as ferramentas cobertas por ele
+> ([Hooks dos agentes e scripts](#hooks-dos-agentes-e-scripts-onde-precisam-estar)). A
+> `feature-tickets` é opcional: só entra quando uma feature não cabe numa sessão.
+
+As versões mínimas entre elas vêm do `metadata.requires` de cada `SKILL.md` e valem quando a
+dependência está presente. O que é obrigatório e o que só degrada está na seção *Dependências* do
+README de cada skill.
+
+| Skill | `metadata.requires` |
+|---|---|
+| `feature-wiki` 4.2.1 | `feature-test-design>=1.17.0; feature-quality-gate>=1.9.1; laravel/boost>=2.4.12` |
+| `feature-test-design` 1.17.4 | `feature-wiki>=4.1.0` |
+| `feature-quality-gate` 1.9.1 | `feature-wiki>=4.2.0` |
+| `requirement-to-rule` 1.5.0 | `laravel/boost>=2.4.12; feature-wiki>=4.1.0` |
+| `feature-tickets` 1.1.1 | `feature-wiki>=4.1.0; feature-test-design>=1.17.0` |
+
+Na prática, instale as cinco juntas, na mesma versão da coletânea: a `feature-wiki` 4.0.0 renumerou
+os steps, e as outras quatro citam os números novos (step 7 = derivação do `04`, 8 = tickets,
+9 = revisão do diff, 10 = reconciliação, 11 = quality gate, 12 = rules); o hook dos agentes das
+outras skills é um script dela. O `laravel/boost` 2.4.12 é a versão em que nasceram as Project Rules
+e a tool `record-rule`.
+
+### Todas as opções do `boost:add-skill`
+
+| Opção | O que faz |
+|---|---|
+| `--all` | instala todas as skills do repositório, sem prompt |
+| `--list` | apenas lista as skills disponíveis, sem instalar |
+| `--skill=NOME` | instala skills específicas (repetível) |
+| `--force` | sobrescreve skills já existentes |
+| `--skip-audit` | pula a auditoria de segurança do Boost |
+
+Assinatura completa:
+
+```text
+php artisan boost:add-skill [--list] [--all] [--skill [SKILL]] [--force] [--skip-audit] [--] [<repo>]
+```
+
+> Após instalar, veja [Padrão de Commit](#-padrão-de-commit-ao-instalaratualizar-skills).
+
+### Se o comando terminar com `ProcessTimedOutException`
+
+Em projeto grande, o `boost:add-skill` pode encerrar com:
+
+```text
+The process "php artisan test --list-tests" exceeded the timeout of 60 seconds.
+```
+
+**As skills já foram instaladas em `.ai/skills/`** — a tabela `Skills installed` é impressa
+**antes** da exceção, e o passo que estoura é posterior à cópia dos arquivos. Confira as versões —
+ficam em `metadata.version`, indentadas no frontmatter, por isso o padrão aceita espaço antes (e
+também acha uma skill antiga, com `version:` no topo) — e siga:
+
+```powershell
+Select-String -Path .ai\skills\*\SKILL.md -Pattern '^\s*version:'
+```
+
+```bash
+grep -Hn '^[[:space:]]*version:' .ai/skills/*/SKILL.md
+```
+
+**O que não foi feito é a sincronização com as pastas dos agentes** (`.claude/skills/` e as
+guidelines). O `php artisan test --list-tests` que estoura roda **dentro** do `boost:update` que o
+`add-skill` chama: com as guidelines ativas no `boost.json`, o Boost detecta se o projeto tem
+testes antes de gravar guidelines e skills, com o timeout padrão de 60 s (Boost 2.10). Por isso
+**rodar o `boost:update` de novo repete o mesmo erro**. Defina antes a chave que dispensa a
+detecção — `enforce_tests`, override de config não documentado na doc do Boost (laravel/boost
+PR #767):
+
+```bash
+php artisan vendor:publish --tag=boost-config
+# em config/boost.php, dentro do array: 'enforce_tests' => true,
+# (true: as guidelines mandam o agente escrever testes; false: não mandam)
+php artisan boost:update
+```
+
+Com a chave definida, o Boost usa o valor dela e não roda o `test --list-tests`. A alternativa é
+espelhar à mão, como no caso *Sem `boost.json`* de [Como Instalar no Claude
+Code](#-como-instalar-no-claude-code).
+
+O `--skip-audit` **não** evita esse timeout: quem estoura não é a auditoria. Para saber se a
+descoberta de testes do projeto é lenta ou está travando — o que vale investigar por si só —
+meça direto: `Measure-Command { php artisan test --list-tests | Out-Null }`.
+
+---
+
 ## 🔄 Atualizar da 3.x para a 4.0
 
 A `feature-wiki` 4.0.0 renumerou os steps, e as outras skills passaram a citar a numeração nova. Na
@@ -881,43 +619,6 @@ da `feature-wiki`; o que cada versão mudou está no [CHANGELOG](CHANGELOG.md).
 
 ---
 
-## 📌 Padrão de Commit ao Instalar/Atualizar Skills
-
-Ao baixar ou atualizar skills deste repositório no seu projeto, use o padrão de commit abaixo para manter o histórico rastreável:
-
-### Instalação (primeira vez)
-
-```
-:package: skills: instala {nome-da-skill} do laravel-ai-skills
-
-- Origem: https://github.com/gsferro/laravel-ai-skills
-- Versão/commit: {sha-curto ou tag}
-```
-
-### Atualização
-
-```
-:arrow_up: skills: atualiza {nome-da-skill} do laravel-ai-skills
-
-- Origem: https://github.com/gsferro/laravel-ai-skills
-- De: {sha-anterior} → Para: {sha-novo}
-- Mudanças relevantes: {resumo em 1 linha}
-```
-
-### Exemplos
-
-```
-:package: skills: instala feature-wiki do laravel-ai-skills
-:arrow_up: skills: atualiza feature-wiki do laravel-ai-skills
-```
-
-> Instalando/atualizando várias skills de uma vez, use o escopo `skills` no plural
-> e liste cada uma no corpo do commit.
-
-Ajustes possíveis: se quiser manter só os gitmojis do seu padrão interno (sem :package:/:arrow_up:), troque por :sparkles: (instala) e :recycle: (atualiza).
-
-
----
 ## 🐴 Integração com Ponytail + 🦴 Caveman (Planejar → Executar → Comunicar com Mínimo Esforço)
 
 ### O que é o Ponytail?
@@ -1365,6 +1066,208 @@ Não corrige · teto de 3 ciclos
           executado com o mínimo necessário,
           comunicado sem fluff
 ```
+
+---
+
+## 🏗️ Estrutura do Repositório (Como criar novas Skills)
+
+As skills seguem o [spec Agent Skills](https://agentskills.io/specification). Para que o Laravel Boost e o Claude Code as encontrem, cada uma vive numa pasta própria dentro de `.ai/skills/`:
+
+```text
+.ai/
+└── skills/
+    ├── nome-da-sua-skill/          ← o nome da pasta é o `name` do frontmatter
+    │   ├── SKILL.md                ← obrigatório: frontmatter + instruções para o agente
+    │   ├── README.md               ← opcional: explicação para a pessoa
+    │   ├── references/             ← opcional: arquivos que o SKILL.md manda o agente abrir sob demanda
+    │   │   └── tema.md             ←   um nível só: references/tema.md, sem subpasta
+    │   ├── scripts/                ← opcional: checagens que o SKILL.md manda rodar (spec: scripts/)
+    │   │   └── confere.sh          ←   bash, LF, PHP embutido; silêncio + exit 0 = OK
+    │   └── agents/                 ← opcional: sub-agentes da skill (convenção desta coletânea, não do spec)
+    │       └── nome-do-agente.md   ←   o Claude Code só os lê em .claude/agents/ — ver a instalação
+    └── outra-skill/
+        └── SKILL.md
+```
+
+O `boost:add-skill` copia a pasta **inteira** de cada skill (menos arquivos `.php`) para
+`.ai/skills/<skill>/` do projeto; do `SKILL.md`, o Boost lê só o `name` e a `description`. Por isso
+os scripts desta coletânea são `.sh` com a lógica em PHP embutido: um `.php` não chegaria ao projeto,
+e todo projeto Laravel tem `php`. O contrato de saída é o mesmo em todos: silêncio + exit 0 = OK; uma
+linha `arquivo:linha: mensagem` por achado + exit 1; erro de uso ou de ambiente no stderr + exit 2. O
+[`.gitattributes`](.gitattributes) fixa os `.sh` em LF (com `core.autocrlf=true` o checkout os
+converteria para CRLF, e o bash quebra) e guarda o `pestw.cmd` sem conversão (`-text`), com os bytes
+CRLF no próprio blob: o `boost:add-skill` não faz checkout, baixa o blob, e `text eol=crlf` o
+entregaria em LF.
+
+Fora de `.ai/`, o repositório guarda **[`experimentos/`](experimentos/README.md)** (protocolo e
+rodadas medidas) e **`estudos/`** (análises comparativas datadas). Nenhum dos dois é instalado
+pelo Boost — são o registro de por que cada regra existe.
+
+**Convenção desta coletânea**: cada arquivo tem um público.
+
+| Arquivo | Público | Conteúdo | Custo de contexto |
+|---|---|---|---|
+| `SKILL.md` | **agente** | gates, obrigações, proibições, a sequência de passos, checklist | o frontmatter (`name` + `description`) está em toda sessão, para o agente decidir invocar; o corpo carrega quando a skill é ativada |
+| `references/` | **agente** | templates, tabelas, comandos, exemplos, casos medidos — nunca um gate ou proibição que não esteja também no corpo | só quando o `SKILL.md` manda: *"antes de X, leia `references/Y.md`"* |
+| `scripts/` | **agente** (roda, não lê) | checagens mecânicas: o agente julga a saída, em vez de reescrever o grep | só a saída do script — silêncio quando está tudo certo |
+| `agents/` | **Claude Code** | sub-agentes com modelo e ferramentas restritos | só no despacho, depois de copiados para `.claude/agents/` |
+| `README.md` | **pessoa** | por que existe, quando usar, dependências com versão mínima, limites | **zero** — nenhum agente o carrega por conta própria |
+
+A regra que evita duplicação: **procedimento vive apenas no `SKILL.md`** (e nas `references/` que ele manda abrir). O `README.md` explica o *porquê* e o *quando*, nunca repete o *como*.
+
+### Regras importantes para o arquivo `SKILL.md`
+
+Todo `SKILL.md` começa com um cabeçalho **YAML** delimitado por `---`. É o que descreve a skill para o agente.
+
+**Exemplo prático:**
+```markdown
+---
+name: form-requests-padronizados
+description: >
+  Valida dados de entrada com Form Requests isolados no domínio do projeto Laravel.
+  Invoque ao criar ou alterar endpoint, action ou componente que recebe dados do
+  usuário, e quando encontrar validação dentro de controller. Palavras-chave: Form
+  Request, validação, rules(), messages(), make:request.
+license: MIT
+compatibility: Projeto Laravel 10 ou superior.
+metadata:
+  version: "1.0.0"
+  requires: "laravel/framework>=10.0"
+---
+
+# Form Requests padronizados
+
+- Sempre utilize o comando `php artisan make:request`.
+- Nunca faça validações diretamente dentro das Controllers.
+- Antes de escrever as mensagens de erro, leia `references/mensagens.md`: o método `messages()`
+  segue o formato dele.
+```
+
+- **`name`**: igual ao nome da pasta; até 64 caracteres, minúsculas, dígitos e hífens, sem hífen
+  nas pontas nem duplo.
+- **`description`**: até 1024 caracteres, dizendo **o que** a skill faz e **quando** invocar, com
+  as palavras-chave de gatilho. É o texto que o agente lê em toda sessão; release note e
+  procedimento vão para o README e para o corpo.
+- **`license`**: `MIT`, a licença do repositório.
+- **`compatibility`** (opcional, até 500 caracteres): só exigência real de ambiente — Boost com MCP,
+  versão do Pest, sub-agentes — e o que degrada sem ela.
+- **`metadata`** (mapa de texto para texto): `version`, convenção desta coletânea — **nunca**
+  `version:` no topo, que o validador reprova —, e `requires`, as versões mínimas de outras
+  skills e pacotes, separadas por `;`.
+- **Caminhos**: arquivo da própria skill, relativo à pasta dela (`references/mensagens.md`).
+  Arquivo de outra skill, `{skills}/<skill>/…`, onde **`{skills}`** é o diretório de instalação que
+  **contém a skill citada**, isto é, o pai da pasta dela — `.ai/skills/`, `.agents/skills/`,
+  `.claude/skills/` ou `~/.claude/skills/`, conforme o host; use o path informado pelo host (não o
+  primeiro diretório que existe: `.ai/skills/` pode existir sem ela). Link para fora da
+  skill (`experimentos/`, `estudos/`, outra skill) vai em URL absoluta do repositório: o relativo
+  quebra quando a skill é instalada num projeto.
+- **Campo fora do spec**: o validador reprova. Esta coletânea usa um só, `disable-model-invocation:
+  true` (extensão do Claude Code, na `feature-tickets`), e o CI o tolera por uma lista fechada.
+- **Tamanho**: o spec recomenda corpo abaixo de 500 linhas, com o resto em `references/`. É
+  recomendação, não regra do validador.
+
+Para conferir, rode o mesmo validador que o CI deste repositório
+([`.github/workflows/skills-ref.yml`](.github/workflows/skills-ref.yml)) roda em cada push e pull
+request — o pacote npm `skills-ref` 0.1.5, port não oficial em TypeScript do `skills-ref`, a
+biblioteca de referência do spec (Python, em
+[agentskills/agentskills](https://github.com/agentskills/agentskills/tree/main/skills-ref)). As
+constantes conferidas batem com as da biblioteca Python (64 / 1024 / 500 caracteres e os mesmos
+campos permitidos); as duas se declaram só para demonstração:
+
+```bash
+npx -y skills-ref@0.1.5 validate .ai/skills/nome-da-sua-skill
+```
+
+O CI tem ainda um segundo job, para os `scripts/`: `bash -n` em cada `.sh`, nenhum `.sh` com CR, o
+`pestw.cmd` em CRLF e um smoke test do hook dos agentes com PHP: nega/permite por perfil, e o bloco
+`hooks:` de cada agente — um evento só, `PreToolUse`, com o matcher das oito ferramentas, o bloco
+idêntico nos cinco além do perfil, e o comando, que tem de achar o script e falhar fechado sem ele. O
+comando roda com `sh -c` no bash do Linux. Um terceiro job, em `windows-latest`, roda o mesmo comando
+de cada agente com `pwsh -NoProfile -Command` e `powershell -NoProfile -Command` (5.1) — o caso do
+Windows sem Git Bash: com um JSON que o bash permite, tem de sair com 2. É o teste que trava o falha
+fechado fora do bash, e roda no Windows porque é lá que o caso existe: no Linux o `pwsh` tem `exec`
+(`Switch-Process`), que troca o processo pelo `sh`, e o comando segue o código do script (medido no
+runner ubuntu).
+
+### O site de documentação
+
+O [site](https://gsferro.github.io/laravel-ai-skills/) ([`site/`](site/)) usa o mesmo toolchain, tema e
+forma de publicação do site do [filament-starter-kit-easy](https://gsferro.github.io/filament-starter-kit-easy/):
+Astro Starlight, publicado pelo GitHub Actions ([`.github/workflows/pages.yml`](.github/workflows/pages.yml)).
+As páginas não são escritas à mão: o [`site/gerar.mjs`](site/gerar.mjs) monta cada uma a partir deste
+README, do README de cada skill, do CHANGELOG e do README dos experimentos. Corrija o README e o site
+acompanha. Antes do deploy, o workflow confere links e âncoras (`site/verifica-links.mjs`) e
+acessibilidade nos dois temas, inclusive em todos os quadros da demo (`site/verifica-acessibilidade.mjs`).
+Prévia local: `cd site && npm ci && npm run dev`.
+
+### Executar as regressões da coletânea
+
+Requisitos: **Python 3.11+**, Git, Bash e PHP no PATH. Nenhum pacote Python externo ou chave de API.
+No Windows, os testes usam Git Bash em `C:/Program Files/Git/bin/bash.exe`; WSL não é intercambiável
+com esse ambiente. O runner principal aceita `SKILLS_BASH` para um Bash instalado em outro path.
+
+```text
+python tests/run.py
+python -m unittest discover -s tests -p "test_*.py" -v
+```
+
+`tests/run.py` verifica os scripts, rastreabilidade, evidência, IDs de CT, todas as camadas Git,
+oráculos, tema, hook e distribuição Codex. `test_tickets.py` verifica estados, origem de CT e
+idempotência do espelho com `gh` simulado. `test_arch.py` verifica seleção XML de suíte/arquivo com
+runner Pest simulado. Tudo ocorre em fixtures temporárias; os simuladores não provam integração real.
+O CI executa esses comandos além das validações existentes.
+
+Para comparar outro checkout com **o mesmo instrumento**:
+
+```text
+python tests/run.py --root PATH_DO_CHECKOUT --report resultado.json
+```
+
+Para os testes auxiliares, defina `SKILLS_ROOT=PATH_DO_CHECKOUT` no ambiente antes do `unittest`.
+Os JSON desta rodada preservam quais testes passaram/falharam, duração e tamanho das skills.
+Uma falha no baseline é esperada nos casos que reproduzem os bugs corrigidos ou capacidades novas.
+
+`experimentos/` contém o protocolo comportamental e resultados históricos, não um runner de aplicação.
+Para DDR ou mutation score reais, execute a [rodada controlada](experimentos/protocolo/PROTOCOLO.md)
+num projeto Laravel isolado, mantendo catálogo e resultados invisíveis aos braços. Não substitua
+essa medição por teste de sintaxe, smoke test ou avaliação subjetiva.
+
+---
+
+## 📌 Padrão de Commit ao Instalar/Atualizar Skills
+
+Ao baixar ou atualizar skills deste repositório no seu projeto, use o padrão de commit abaixo para manter o histórico rastreável:
+
+### Instalação (primeira vez)
+
+```
+:package: skills: instala {nome-da-skill} do laravel-ai-skills
+
+- Origem: https://github.com/gsferro/laravel-ai-skills
+- Versão/commit: {sha-curto ou tag}
+```
+
+### Atualização
+
+```
+:arrow_up: skills: atualiza {nome-da-skill} do laravel-ai-skills
+
+- Origem: https://github.com/gsferro/laravel-ai-skills
+- De: {sha-anterior} → Para: {sha-novo}
+- Mudanças relevantes: {resumo em 1 linha}
+```
+
+### Exemplos
+
+```
+:package: skills: instala feature-wiki do laravel-ai-skills
+:arrow_up: skills: atualiza feature-wiki do laravel-ai-skills
+```
+
+> Instalando/atualizando várias skills de uma vez, use o escopo `skills` no plural
+> e liste cada uma no corpo do commit.
+
+Ajustes possíveis: se quiser manter só os gitmojis do seu padrão interno (sem :package:/:arrow_up:), troque por :sparkles: (instala) e :recycle: (atualiza).
 
 ---
 

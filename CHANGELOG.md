@@ -14,7 +14,7 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); 
 | `requirement-to-rule` | 1.5.0 | `requirement-to-rule-v1.5.0` |
 | `feature-tickets` | 1.1.1 | `feature-tickets-v1.1.1` |
 
-## Não publicado — 2026-12-17 — documentação visual e site da coletânea
+## 2026-12-17 — documentação visual e site da coletânea
 
 Só documentação: nenhum `SKILL.md`, reference ou script de skill mudou, e nenhuma versão sobe.
 
@@ -33,6 +33,36 @@ Só documentação: nenhum `SKILL.md`, reference ou script de skill mudou, e nen
   skills, do CHANGELOG e do README dos experimentos; link para arquivo inexistente, âncora morta ou
   seção nova do README sem página param o build. O `site/verifica-links.mjs` confere o HTML
   construído com o prefixo de produção. A demo roda ao vivo em `/fluxo/`.
+  Publicado em https://gsferro.github.io/laravel-ai-skills/ (commits `7362005` e `59eac9c`).
+- `site/verifica-acessibilidade.mjs`, portado do kit e ligado ao workflow antes do deploy: axe
+  (WCAG 2.1 A/AA, `serious`/`critical`) em todas as páginas e em todos os quadros dos nove cenários
+  da demo, nos dois temas; erro de console; cada bloco Mermaid virando `<svg>`, com a contagem
+  conferida contra a fonte gerada; e o diagrama seguindo a troca de tema. Exceção única: a regra
+  `label-content-name-mismatch` no botão de busca do próprio Starlight, que o axe 4.14 passou a
+  acusar e o 4.13 do kit não acusa. Ficaram de fora o que é específico do kit: IDs `DG-nn`, piso
+  por idioma, fonte mínima no SVG e o mapa interativo.
+
+### Alterado
+
+- README reorganizado para quem chega: as três notas longas de novidades do topo viraram uma lista
+  curta com links para o CHANGELOG e os relatórios; *Instalar e usar no Codex* virou seção própria ao
+  lado das outras instalações; *Executar as regressões* foi para a parte de contribuição. As ressalvas
+  que estavam nas notas (gate de evolução reprovado em 2026-10-09; testes que não medem DDR, tokens
+  nem equivalência entre hosts) passaram para *Limites e o que ainda não foi medido*, e o texto que
+  só existia no README entrou nas entradas de 2026-10-09 abaixo. Os README das skills apontam agora
+  para as regressões e para o relatório da auditoria, em vez da nota removida.
+- README, depois de revisão independente pelo Codex (8 achados, nenhum de informação perdida): o
+  texto sobre o site foi para a parte de contribuição; saíram resíduos de sessão da instalação Codex e
+  o relato de investigação do teste de hook. Dois fatos corrigidos contra os `SKILL.md`: sem a
+  `feature-wiki`, as derivadas param ou degradam (antes: "não funciona"); `{skills}` é o diretório que
+  contém a skill citada, inclusive `.agents/skills/`. Três realocações maiores, com o texto
+  proposto pelo Codex e aplicado pela sessão: a tabela e o texto de *Sub-agentes da esteira × modelo*
+  foram, sem reescrita, para o README da `feature-wiki` (*Sub-agentes × modelo: referência das rotas*),
+  e o README da raiz ficou com um resumo; *Por que a derivação do teste virou skill própria* virou
+  resumo com links, porque o conteúdo já estava no README da `feature-test-design`; o diagrama do ciclo
+  perdeu as equivalências da 3.x, que continuam em *Atualizar da 3.x para a 4.0*.
+- Demo: contraste corrigido para WCAG AA nos dois temas (texto secundário, selos sobre vermelho e
+  verde, veredito reprovado). GIFs e MP4 regravados com a paleta corrigida.
 
 ### Validado
 
@@ -41,13 +71,18 @@ Só documentação: nenhum `SKILL.md`, reference ou script de skill mudou, e nen
   pela sessão, o resto aplicado como o revisor citou; das omissões, entraram as de maior peso — a demo é resumo e não substitui o `SKILL.md`. O
   texto corrigido não passou por uma segunda revisão independente.
 - Site: build local com `DOCS_BASE=/laravel-ai-skills`, `verifica-links.mjs` sem link quebrado, e
-  captura das páginas nos dois temas e a 390 px, sem erro de console.
+  captura das páginas nos dois temas e a 390 px, sem erro de console. Primeiro deploy pelo workflow
+  concluído; página inicial, `/fluxo/`, páginas das skills, demo e GIFs responderam 200.
+- `verifica-acessibilidade.mjs` local, com Chrome (`PW_CHANNEL=chrome`): 21 rotas × 2 temas e
+  204 quadros da demo, sem violação. A primeira execução achou o contraste da demo e o botão de busca;
+  os dois ajustes da troca de tema (nó sem `classDef` e espera do SVG final) vieram de falso positivo
+  do próprio conferidor, confirmado no navegador.
 
 ### Não medido
 
 - O exemplo da demo (cupom de desconto) é ilustrativo; os números nos quadros não vêm de execução.
-- O workflow do Pages não rodou: depende de push e de `Settings → Pages → Source` em GitHub Actions.
-  A conferência de acessibilidade (axe) do site do kit não foi portada.
+- O passo de acessibilidade ainda não rodou no runner Linux, com o Chromium do Playwright; só
+  localmente, no Chrome do Windows.
 
 ## 2026-10-20 — feature-wiki 4.2.1 e feature-quality-gate 1.9.1 — qualidade do `08` medida
 
@@ -255,13 +290,17 @@ Publicação conjunta de `feature-wiki` 4.2.0, `feature-test-design` 1.17.4,
 
 ### Adicionado
 
-- Contrato comum por capacidades e referência `feature-wiki/references/hosts-e-subagentes.md`.
+- Contrato comum por capacidades e referência `feature-wiki/references/hosts-e-subagentes.md`: o processo
+  separa o contrato comum do adaptador de cada host; hosts além de Claude Code e Codex executam o mesmo
+  processo com as capacidades disponíveis e declaram as etapas não verificadas.
 - Cinco perfis Codex TOML distribuídos nas skills donas, sem modelo comercial fixado; instalação
   em `.codex/agents/` documentada no README. Os contratos Markdown continuam atendendo o Claude Code.
 - Política Codex de invocação explícita da `feature-tickets` em `agents/openai.yaml`.
 - Preferência local de esforço `ultra`, sem alterar modelo, permissões ou configuração global.
 - Regressões stdlib Python com fixtures temporárias; execução no CI e medição contra o checkout
   original com instrumento idêntico. Evidências e limites em `experimentos/2026-10-09-auditoria-portabilidade/`.
+  Esses testes medem regressões mecânicas e contratos de distribuição; não medem DDR, economia de
+  tokens nem equivalência comportamental entre Claude e Codex.
 
 ### Corrigido
 
