@@ -1,0 +1,328 @@
+/*
+ * Copiado de gsferro/filament-starter-kit-easy (site/src/styles/kit.css) para os dois sites terem o
+ * mesmo tema. Os comentários abaixo citam medições e decisões daquele repositório. Mudança de tema:
+ * faça lá e copie de novo, para não divergir. O que é só desta coletânea fica em skills.css.
+ */
+
+/*
+ * Identidade do kit sobre o Starlight.
+ *
+ * O acento é o vermelho do Laravel (#FF2D20), que é o que a arte do repositório já usa — o banner,
+ * o logo e o comando de instalação. Ele NÃO é usado puro: `#FF2D20` sobre fundo escuro passa em
+ * contraste para texto grande e reprova para corpo de texto, então a rampa abaixo escurece para o
+ * elemento interativo e clareia para o texto sobre fundo escuro.
+ *
+ * O grosso são VARIÁVEIS, de propósito: o tema atualiza sem levar junto uma folha de estilo que
+ * reimplementa a barra lateral. As quatro regras que descem a componente (`sl-link-button`,
+ * `card`, `hero`, `table`) estão nomeadas e justificadas uma a uma, e cada uma é ou correção de
+ * contraste ou de layout — nenhuma é reestilo por gosto.
+ */
+
+:root {
+  /*
+   * Rampa do acento — tema escuro (o padrão do site).
+   *
+   * `accent-high` é o que o Starlight usa como COR DE TEXTO sobre fundo escuro (links, título do
+   * site, item atual do índice) e como FUNDO do item atual da barra lateral. Lá pelas tantas ele
+   * precisa ser claro o bastante para ler; o erro é clarear vermelho até ele virar rosa pastel,
+   * que foi a primeira tentativa aqui (`#ffb8b1`) e deixou o site com cara de outro produto.
+   *
+   * `#ff8577` mantém a saturação, puxa para o quente em vez do rosa, e dá ~7,7:1 sobre o fundo
+   * escuro — folgado para corpo de texto, não só para título.
+   */
+  --sl-color-accent-low: #3d0f0b;
+  --sl-color-accent: #d13a30;
+  --sl-color-accent-high: #ff8577;
+
+  --sl-color-text-accent: var(--sl-color-accent-high);
+
+  --sl-font: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --sl-font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, 'SF Mono', Menlo, monospace;
+}
+
+/*
+ * Os cinzas do tema NÃO são redefinidos aqui, e isso é decisão medida.
+ *
+ * A primeira versão escurecia `--sl-color-gray-6/7` no `:root` para "esquentar" o tema escuro. O
+ * tema CLARO usa as mesmas variáveis como superfície clara — e o chip de código inline virou
+ * bloco quase preto com texto escuro por cima, ilegível, em toda página. A captura nos dois temas
+ * é o que pegou; no escuro estava impecável.
+ */
+
+:root[data-theme='light'] {
+  --sl-color-accent-low: #ffdcd8;
+  --sl-color-accent: #c8322a;
+  --sl-color-accent-high: #5f120d;
+
+  --sl-color-text-accent: var(--sl-color-accent);
+}
+
+/*
+ * Diagramas Mermaid — contraste do rótulo de aresta no tema escuro (CT-B01).
+ *
+ * O `astro-mermaid` (ADR-02) usa o tema embutido `dark` do próprio Mermaid quando
+ * `data-theme="dark"`, sem opção própria para configurar isso por tema (`mermaidConfig` é o mesmo
+ * objeto para os dois — conferido em `node_modules/astro-mermaid`). Naquele tema, o fundo do
+ * rótulo de aresta (`.edgeLabel`, `labelBackground` clareado 25%) sai `#585858` sob o texto
+ * `#cccccc`: 4,43:1, abaixo do piso de 4,5:1 da WCAG AA (`color-contrast`, serious — medido pelo
+ * `verifica-acessibilidade.mjs`, CT-B01, em 8 páginas pt + 8 en com fluxo/estado).
+ *
+ * Escurecer só o FUNDO do rótulo de aresta resolve sem tocar no texto: o mesmo texto pinta também
+ * o rótulo do NÓ, só que sobre o fundo do nó (bem mais escuro), onde a razão já é folgada — mudar
+ * o texto arriscaria contraste que hoje passa. `#404040` dá 6,46:1 com a mesma margem que o resto
+ * do tema usa.
+ *
+ * Escopado ao tema escuro E ao `pre.mermaid` (ADR-04: nenhuma cor fixa fora do tema, e nunca no
+ * bloco) — o tema claro usa outro par fundo/texto, que já passa (CT-B01 só reprova no escuro), e
+ * continua intocado aqui. As três formas espelham as regras que o próprio Mermaid gera para o
+ * rótulo (`.edgeLabel`, `.edgeLabel p`, `.edgeLabel rect`).
+ *
+ * `!important` é necessário, não estilo: o `<style>` do Mermaid é injetado por diagrama, no
+ * cliente, e prefixa TODA regra com `#mermaid-<id-aleatorio> ` (medido no SVG construído) — um ID
+ * por render, então nenhuma pilha de classes desta folha supera aquela especificidade (a
+ * comparação de especificidade decide pelo ID antes de contar classe alguma). Sem isto, o fundo
+ * ficava com `fill` corrigido (propriedade sem efeito em HTML) e `background-color` — a que
+ * realmente pinta o `<p>` do rótulo — continuava a do Mermaid.
+ */
+:root[data-theme='dark'] pre.mermaid .edgeLabel,
+:root[data-theme='dark'] pre.mermaid .edgeLabel p,
+:root[data-theme='dark'] pre.mermaid .edgeLabel rect {
+  background-color: #404040 !important;
+  fill: #404040 !important;
+}
+
+/*
+ * Hero da landing.
+ *
+ * Sem imagem: o banner do repositório é claro e já traz o título e o comando de instalação dentro
+ * dele — sobre o tema escuro ele vira um retângulo branco repetindo o que o hero diz do lado.
+ * O brilho abaixo é o que dá peso visual no lugar dela.
+ */
+.hero {
+  padding-block: clamp(2rem, 8vw, 5rem);
+}
+
+/*
+ * O `template: splash` monta o hero numa grade de duas colunas — texto de um lado, imagem do
+ * outro. Sem imagem a grade continua, e o conteúdo fica encostado à esquerda com metade da tela
+ * vazia à direita. Centralizar é o que o layout faria se soubesse que não há segunda coluna.
+ */
+.hero:not(:has(img)) {
+  text-align: center;
+}
+
+.hero:not(:has(img)) > .stack {
+  grid-column: 1 / -1;
+  max-width: 52rem;
+  margin-inline: auto;
+}
+
+.hero:not(:has(img)) .sl-flex.actions {
+  justify-content: center;
+}
+
+.hero > .stack {
+  position: relative;
+}
+
+.hero > .stack::before {
+  content: '';
+  position: absolute;
+  inset: -40% -20% auto -20%;
+  height: 320px;
+  z-index: -1;
+  background: radial-gradient(
+    ellipse at 50% 0%,
+    color-mix(in oklab, var(--sl-color-accent) 22%, transparent),
+    transparent 70%
+  );
+  pointer-events: none;
+}
+
+.hero h1 {
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+
+.hero .tagline {
+  max-width: 46ch;
+  margin-inline: auto;
+}
+
+/*
+ * Botão principal do hero.
+ *
+ * O padrão do Starlight no tema escuro pinta o botão com a COR DE TEXTO do acento e escreve por
+ * cima na cor do fundo — no claro isso dá um botão sólido bonito, no escuro dava uma pílula rosa
+ * clara com texto escuro. Vermelho sólido com texto branco é o que a arte do repositório usa, e
+ * funciona igual nos dois temas.
+ *
+ * A classe é `sl-link-button`, não `action`: a primeira tentativa mirou `.action.primary`, a regra
+ * entrou no CSS construído e o botão continuou rosa — seletor que não casa nada não dá erro, só
+ * não faz nada. Conferido no HTML construído, não no palpite.
+ */
+.sl-link-button.primary {
+  background-color: var(--sl-color-accent);
+  color: var(--sl-color-white);
+  border-color: transparent;
+}
+
+.sl-link-button.primary:hover {
+  background-color: color-mix(in oklab, var(--sl-color-accent) 85%, black);
+  color: var(--sl-color-white);
+}
+
+/*
+ * Item atual da barra lateral.
+ *
+ * O padrão pinta o item inteiro com a cor de texto do acento e escreve por cima na cor do fundo
+ * — uma pílula clara e sólida que, no tema escuro, é de longe o elemento mais barulhento da tela
+ * e rouba a atenção do conteúdo. Aqui ele vira fundo translúcido do acento, texto no acento e uma
+ * barra de 2px na borda: a mesma informação, sem gritar.
+ *
+ * `--sl-color-text-accent` nos dois temas de propósito — ele já é claro no escuro e escuro no
+ * claro, então a regra não precisa de um ramo por tema (e não pode ter: `white` fixo aqui some
+ * no tema claro).
+ */
+.sidebar-content a[aria-current='page'],
+.sidebar-content a[aria-current='page']:hover,
+.sidebar-content a[aria-current='page']:focus {
+  background-color: color-mix(in oklab, var(--sl-color-accent) 18%, transparent);
+  color: var(--sl-color-text-accent);
+  font-weight: 600;
+  box-shadow: inset 2px 0 0 var(--sl-color-accent);
+}
+
+/*
+ * O tema claro precisa de um acento mais escuro AQUI, e só aqui.
+ *
+ * O `--sl-color-text-accent` do claro (`#c8322a`) tem contraste de sobra sobre o fundo branco da
+ * página — e **não** sobre a pílula translúcida que a regra acima cria: 18% de vermelho sobre
+ * branco levanta o fundo e derruba a razão abaixo de 4.5:1. O axe reprovou em `color-contrast`
+ * (serious), e só no claro; no escuro a mesma regra passa folgado.
+ *
+ * É a segunda vez que uma cor deste tema funciona num esquema e falha no outro. A primeira foi o
+ * chip de código inline. As duas só apareceram porque a conferência roda nos dois.
+ */
+:root[data-theme='light'] .sidebar-content a[aria-current='page'],
+:root[data-theme='light'] .sidebar-content a[aria-current='page']:hover,
+:root[data-theme='light'] .sidebar-content a[aria-current='page']:focus {
+  color: var(--sl-color-accent-high);
+}
+
+/* O título do site na barra superior carrega o acento, como na arte. */
+.site-title {
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+/* Cartões: borda mais definida e realce no hover, que o padrão não tem. */
+.card {
+  border-color: var(--sl-color-gray-5);
+  transition:
+    border-color 150ms ease,
+    transform 150ms ease;
+}
+
+.card:hover {
+  border-color: color-mix(in oklab, var(--sl-color-accent) 55%, var(--sl-color-gray-5));
+  transform: translateY(-2px);
+}
+
+/* Capturas de tela do produto: moldura sutil em vez de imagem solta na página. */
+.sl-markdown-content img:not([class]) {
+  border-radius: 0.5rem;
+  border: 1px solid var(--sl-color-gray-5);
+}
+
+/* Tabela larga não pode empurrar a página: o conteúdo do kit tem várias de 4+ colunas. */
+.sl-markdown-content table {
+  display: block;
+  overflow-x: auto;
+  max-width: 100%;
+}
+
+/*
+ * Diagramas Mermaid — tamanho natural, com rolagem dentro do bloco (QA-06; RQ-47/RQ-48, Adendo 6).
+ *
+ * O `astro-mermaid` (v2.1.0) injeta, no cliente, um `<style>` global para todo `pre.mermaid`
+ * (`node_modules/astro-mermaid/astro-mermaid-integration.js:619-699`) com, entre outras regras:
+ *
+ *   pre.mermaid { display: flex; justify-content: center; align-items: center; overflow: auto; }
+ *   pre.mermaid svg { max-width: 100%; height: auto; }
+ *
+ * O Mermaid (`useMaxWidth`, o padrão — `astro.config.mjs` não desliga) devolve o SVG já com
+ * `width="100%"` como ATRIBUTO e `style="max-width: <largura natural>px;"` inline
+ * (`calculateSvgSizeAttrs`, `node_modules/mermaid/dist/chunks/mermaid.core/chunk-DU6HZSFF.mjs:5275-
+ * 5285`) — o `viewBox` sozinho não fixa tamanho nenhum: um `<svg viewBox="…">` sem `width`/`height`
+ * (mesmo depois de anular o atributo por CSS) SEMPRE ocupa 100% do espaço disponível do contêiner,
+ * em `display: flex` OU `block`, com ou sem `width: auto`/`max-content`/`fit-content` — medido em
+ * seis combinações, fora deste repositório, num documento isolado com um SVG só de `viewBox`: as
+ * seis deram a largura do CONTÊINER, nunca a do `viewBox`. O Chromium não trata este SVG como tendo
+ * tamanho intrínseco para fins de layout — só a proporção. Por isso a correção NÃO tenta forçar o
+ * `width` do SVG a "automático" (não adianta, é o que já acontece) nem zera o `max-width` do
+ * Mermaid — ela FAZ o `width` querer ser enorme e deixa o `max-width` (o do PRÓPRIO Mermaid, natural)
+ * cortar de volta ao tamanho certo — o mesmo truque que faz um `<img>` sem intrínseco caber exato
+ * num `max-width`, ao contrário.
+ *
+ * Medido no QA-06, antes desta correção: o DG-11 sai a 2,2px de fonte efetiva (escala do `viewBox`
+ * 0,14) — 13 dos 20 diagramas do site ficavam abaixo de 10px.
+ *
+ * A correção mexe só no SVG e no alinhamento, nunca em cor (vale nos dois temas) e nunca no bloco
+ * Mermaid da doc (RQ-48: o GitHub, que não lê este CSS, continua renderizando do jeito que sempre
+ * renderizou):
+ *
+ * - `width: 100000px` — um valor deliberadamente absurdo (nenhum diagrama do kit chega perto disso),
+ *   só para nunca ser ele o limite. Não precisa de `!important`: é a ÚNICA declaração de `width`
+ *   para `pre.mermaid svg` em qualquer folha (o `astro-mermaid`, acima, só declara `max-width` e
+ *   `height`) — mesmo de baixíssima especificidade, uma declaração de `width` de autor já vence o
+ *   atributo `width="100%"`, que é apresentacional (a fonte de MENOR prioridade do CSS).
+ * - Sem tocar em `max-width`: o `style="max-width: <natural>px"` que o próprio Mermaid escreve no
+ *   SVG já vence, sozinho, o `max-width: 100%` do `astro-mermaid` — os dois são declarações NÃO
+ *   `!important` para a MESMA propriedade, e nessa faixa um `style=` inline sempre vence uma regra
+ *   de folha externa, não importa a especificidade do seletor nem a ordem. Medido: com os dois
+ *   presentes (inline `max-width: 2000px` + folha `max-width: 100%`), o `max-width` computado sai
+ *   `2000px` — o de 100% nunca chega a valer. Sobrepor aqui um `max-width: none` (a primeira
+ *   tentativa desta correção) estragava tudo: sem teto nenhum, o `width: 100000px` valia por
+ *   inteiro, e o SVG saía do tamanho do PLACEHOLDER, não do diagrama.
+ * - `flex-shrink: 0` — sem isto, o modelo flex ainda tentaria encolher o item (agora com base de
+ *   100000px) de volta a caber na coluna antes mesmo do `max-width` entrar em jogo.
+ *
+ * Resultado, medido na página real (`/pt/operacao/roteiro-de-features/`, DG-11, natural 4267px,
+ * coluna de 632px): `width` computado bate exato com o `max-width` do próprio Mermaid — o diagrama
+ * sai no tamanho NATURAL, nunca menor (RQ-47) — e o mesmo teste, com um SVG de natural MENOR que a
+ * coluna (150px numa coluna de 300px), confirma que ele continua no seu próprio tamanho, nunca
+ * esticado para preencher a coluna à toa.
+ *
+ * `height: auto`, do próprio `astro-mermaid` (linha 669, acima), segue valendo sem alteração: com o
+ * `width` resolvido, o navegador calcula a altura pela proporção do `viewBox`, mantendo o desenho
+ * inteiro proporcional.
+ *
+ * O que sobra mais largo que a coluna rola DENTRO do `pre.mermaid` (RQ-47: "rola na horizontal
+ * dentro do próprio bloco"): o `overflow: auto` que o `astro-mermaid` já põe nele (linha 632,
+ * acima) já é o contêiner rolável — nada aqui precisa recriar rolagem, só não atrapalhar.
+ *
+ * `justify-content: flex-start !important` troca a centralização do mesmo `<style>` (linha 626), e
+ * é dupla a razão do `!important`:
+ *
+ * - Especificidade EMPATADA (`pre.mermaid` nas duas folhas) e a página real medida mostra o
+ *   `<style>` do `astro-mermaid` — injetado pelo cliente DEPOIS do `<link>` deste arquivo —
+ *   vencendo o empate por ordem: sem o `!important` aqui, `justify-content` computado continuava
+ *   `center` mesmo com esta regra presente.
+ * - Centralizar um item mais largo que o contêiner é o problema em si, não só estético: medido
+ *   (`overflow: auto` + `justify-content: center` + item mais largo que o contêiner, num documento
+ *   isolado, fora deste repositório) o Chromium NÃO inclui o transbordo do lado inicial (esquerda,
+ *   LTR) na região rolável — `scrollWidth` só contava até a borda DIREITA do item, e o trecho à
+ *   esquerda do centro ficava inacessível por rolagem alguma, não só distante. Alinhado a
+ *   `flex-start`, o mesmo teste mede `scrollWidth` igual à largura cheia do item e alcança as duas
+ *   bordas. A rolagem que o RQ-47 pede tem de alcançar o desenho inteiro a partir do início —
+ *   centralizar aqui esconderia parte do diagrama sem nenhuma barra que a devolvesse.
+ */
+pre.mermaid {
+  justify-content: flex-start !important;
+}
+
+pre.mermaid svg {
+  width: 100000px;
+  flex-shrink: 0;
+}

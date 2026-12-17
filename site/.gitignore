@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.astro/
+# Gerados pelo gerar.mjs a cada build — a fonte é o README de cada parte do repositório.
+src/content/docs/
+public/demo/
+sidebar.json

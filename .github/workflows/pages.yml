@@ -1,0 +1,81 @@
+# Publica o site de documentação (Astro Starlight) no GitHub Pages.
+#
+# Mesma forma de publicação do gsferro/filament-starter-kit-easy: build em `site/`, conferência de
+# links ANTES do envio, upload do `site/dist` e deploy pelo Pages.
+#
+# `Settings → Pages → Source` precisa estar em **GitHub Actions** para este fluxo valer.
+#
+# O conteúdo NÃO vive em `site/`: o `site/gerar.mjs` monta as páginas a partir dos README do
+# repositório. Por isso os `paths` incluem cada arquivo que o gerador lê — sem eles, editar um README
+# não republica o site.
+name: pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'README.md'
+      - 'CHANGELOG.md'
+      - '.ai/skills/*/README.md'
+      - 'experimentos/README.md'
+      - 'art/fluxo/**'
+      - 'site/**'
+      - '.github/workflows/pages.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Um deploy por vez, sem cancelar o que está no ar.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+
+    # No nível do job: o conferidor de links precisa descontar o mesmo prefixo que o build aplicou.
+    # O site é de projeto e mora em `gsferro.github.io/laravel-ai-skills/`.
+    env:
+      DOCS_BASE: /laravel-ai-skills
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+
+      - name: Instalar dependências
+        working-directory: site
+        run: npm ci
+
+      - name: Construir o site
+        working-directory: site
+        # `npm run build` roda o gerar.mjs antes do astro build. O gerador para com erro em link para
+        # arquivo inexistente, âncora que não existe ou seção nova do README sem página.
+        run: npm run build
+
+      - name: Conferir links, âncoras e pisos de população
+        working-directory: site
+        run: node verifica-links.mjs
+
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: site/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

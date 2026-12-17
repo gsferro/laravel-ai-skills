@@ -1,0 +1,24 @@
+{
+  "name": "laravel-ai-skills-docs",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "gerar": "node gerar.mjs",
+    "dev": "node gerar.mjs && astro dev",
+    "build": "node gerar.mjs && astro build",
+    "preview": "astro preview",
+    "verificar": "node verifica-links.mjs"
+  },
+  "dependencies": {
+    "@astrojs/starlight": "^0.42.2",
+    "astro": "^7.3.3",
+    "astro-mermaid": "^2.1.0",
+    "github-slugger": "^2.0.0",
+    "mermaid": "11.17.2",
+    "sharp": "^0.34.2"
+  },
+  "allowScripts": {
+    "esbuild": true,
+    "sharp": true
+  }
+}

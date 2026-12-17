@@ -1,0 +1,38 @@
+/*
+ * Só o que este site tem e o kit não: a grade de cartões da página inicial e a moldura da demo.
+ * Cores sempre pelas variáveis do Starlight/kit.css, para valer nos dois temas.
+ */
+
+/* Grade de cartões-link da página inicial (div.cartoes > p > a). */
+.cartoes {
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  margin-top: 1rem;
+}
+.cartoes > p { margin: 0; }
+.cartoes > p > a {
+  display: block;
+  height: 100%;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--sl-color-gray-5);
+  border-radius: 0.6rem;
+  color: var(--sl-color-gray-2);
+  text-decoration: none;
+  transition: border-color 150ms ease, transform 150ms ease;
+}
+.cartoes > p > a strong { color: var(--sl-color-white); }
+.cartoes > p > a:hover {
+  border-color: color-mix(in oklab, var(--sl-color-accent) 55%, var(--sl-color-gray-5));
+  transform: translateY(-2px);
+}
+
+/* A demo interativa embutida: proporção da gravação (1280×760) e altura mínima legível. */
+.demo-frame {
+  width: 100%;
+  aspect-ratio: 1280 / 820;
+  min-height: 34rem;
+  border: 1px solid var(--sl-color-gray-5);
+  border-radius: 0.6rem;
+  background: var(--sl-color-gray-7, #fff);
+}
