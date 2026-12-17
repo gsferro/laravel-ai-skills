@@ -6,6 +6,10 @@ Uma coletânea de diretrizes de inteligência artificial (Skills) personalizadas
 
 Estas skills instruem agentes de IA e IDEs como Codex, Claude Code, Cursor e Copilot a seguir os padrões definidos neste repositório.
 
+<img alt="Esteira feature-wiki: do requisito ao PR, com as skills derivadas" src="https://raw.githubusercontent.com/gsferro/laravel-ai-skills/main/art/fluxo/fluxo-completo.gif"/>
+
+📘 **Site da documentação**: [gsferro.github.io/laravel-ai-skills](https://gsferro.github.io/laravel-ai-skills/) — as skills, a instalação e a [demo interativa ao vivo](https://gsferro.github.io/laravel-ai-skills/fluxo/). A esteira completa também está aqui, em [demo, vídeo e GIFs por variação](#-a-esteira-em-movimento).
+
 ### Roteiro de teste manual opcional — 2026-10-20
 
 A `feature-wiki` **4.2.1** pode entregar o `08-roteiro-teste-manual.md`: decisão no step 4,
@@ -243,6 +247,45 @@ essa medição por teste de sintaxe, smoke test ou avaliação subjetiva.
 [instalar no Claude Code](#-como-instalar-no-claude-code) ·
 [atualizar da 3.x para a 4.0](#-atualizar-da-3x-para-a-40) ·
 [commits sugeridos](#-padrão-de-commit-ao-instalaratualizar-skills)
+
+## 🎬 A esteira em movimento
+
+A `feature-wiki` leva uma feature do pedido ao PR em 13 steps (0–12) e chama as outras quatro skills
+nos pontos certos. O fluxo é longo, então ele também está em forma visual:
+
+- **Demo interativa** — ao vivo no [site da documentação](https://gsferro.github.io/laravel-ai-skills/fluxo/),
+  ou [`art/fluxo/fluxo-interativo.html`](art/fluxo/fluxo-interativo.html): baixe o arquivo e abra no navegador. É um arquivo único e funciona offline. Tem nove cenários, avanço quadro
+  a quadro (setas e espaço), os artefatos `00`–`08` acendendo à medida que nascem e o botão
+  **Qual caminho é o meu?**, que escolhe o cenário a partir do seu pedido.
+- **Vídeo** — [`art/fluxo/fluxo-todos-os-cenarios.mp4`](art/fluxo/fluxo-todos-os-cenarios.mp4): os nove cenários em sequência.
+
+<details>
+<summary><b>As variações, uma por GIF</b> — clique para abrir</summary>
+
+| Cenário | Quando acontece | GIF |
+|---|---|---|
+| 1. Ponta a ponta | feature nova que cabe numa sessão | [ver](https://raw.githubusercontent.com/gsferro/laravel-ai-skills/main/art/fluxo/fluxo-completo.gif) |
+| 2. Roteiro manual (`08`) | alguém vai homologar ou operar a feature à mão | [ver](https://raw.githubusercontent.com/gsferro/laravel-ai-skills/main/art/fluxo/fluxo-roteiro.gif) |
+| 3. Feature grande → tickets | o step 8 detecta que o plano não cabe numa sessão | [ver](https://raw.githubusercontent.com/gsferro/laravel-ai-skills/main/art/fluxo/fluxo-tickets.gif) |
+| 4. Requisito com lacuna | pergunta ao solicitante, bloqueio parcial e Adendo | [ver](https://raw.githubusercontent.com/gsferro/laravel-ai-skills/main/art/fluxo/fluxo-pergunta.gif) |
+| 5. Gate reprova | o quality gate roteia o achado e o loop volta, até 3 ciclos | [ver](https://raw.githubusercontent.com/gsferro/laravel-ai-skills/main/art/fluxo/fluxo-reprovado.gif) |
+| 6. Refatoração larga | expand → migrate → contract, com regressão J | [ver](https://raw.githubusercontent.com/gsferro/laravel-ai-skills/main/art/fluxo/fluxo-refatoracao.gif) |
+| 7. Triagem e bug fix | quando não invocar a wiki, e quando o bug fix entra | [ver](https://raw.githubusercontent.com/gsferro/laravel-ai-skills/main/art/fluxo/fluxo-triagem.gif) |
+| 8. Wiki existente | retomar, v2, sobrescrever, wiki antiga sem `00` | [ver](https://raw.githubusercontent.com/gsferro/laravel-ai-skills/main/art/fluxo/fluxo-retomada.gif) |
+| 9. Host sem plugins | degradação declarada no `03`, nunca silenciosa | [ver](https://raw.githubusercontent.com/gsferro/laravel-ai-skills/main/art/fluxo/fluxo-degradado.gif) |
+
+</details>
+
+O exemplo (cupom de desconto) é **ilustrativo**: os quadros seguem os `SKILL.md`, mas os números dentro
+deles (RQ, CT, testes) não são medição. A fonte normativa continua sendo cada `SKILL.md`. Os GIFs são
+acelerados (1,8×). Para regerar vídeo e GIFs depois de mudar a demo: [`art/fluxo/gravar.mjs`](art/fluxo/gravar.mjs).
+
+**O site** ([`site/`](site/)) usa o mesmo toolchain, tema e forma de publicação do site do
+[filament-starter-kit-easy](https://gsferro.github.io/filament-starter-kit-easy/): Astro Starlight,
+publicado pelo GitHub Actions ([`.github/workflows/pages.yml`](.github/workflows/pages.yml)). As páginas
+não são escritas à mão: o [`site/gerar.mjs`](site/gerar.mjs) monta cada uma a partir deste README, do
+README de cada skill, do CHANGELOG e do README dos experimentos. Corrija o README e o site acompanha.
+Prévia local: `cd site && npm ci && npm run dev`.
 
 ## 📚 Skills desta coletânea
 

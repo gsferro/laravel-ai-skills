@@ -14,6 +14,41 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); 
 | `requirement-to-rule` | 1.5.0 | `requirement-to-rule-v1.5.0` |
 | `feature-tickets` | 1.1.1 | `feature-tickets-v1.1.1` |
 
+## Não publicado — 2026-12-17 — documentação visual e site da coletânea
+
+Só documentação: nenhum `SKILL.md`, reference ou script de skill mudou, e nenhuma versão sobe.
+
+### Adicionado
+
+- `art/fluxo/fluxo-interativo.html`: demo interativa e autocontida da esteira `feature-wiki` com as
+  quatro derivadas, em nove cenários — ponta a ponta, roteiro manual, tickets, requisito com lacuna,
+  gate reprovado, refatoração larga, triagem e bug fix, wiki existente e host sem plugins — e a
+  triagem *Qual caminho é o meu?*.
+- `art/fluxo/fluxo-todos-os-cenarios.mp4` e um GIF por cenário (`art/fluxo/fluxo-{cenario}.gif`), gravados da
+  própria demo por `art/fluxo/gravar.mjs`.
+- README: seção *A esteira em movimento* e o GIF do fluxo completo no topo.
+- `site/`: site de documentação em Astro Starlight, com o mesmo tema (`kit.css`) e a mesma forma
+  de publicação do site do `filament-starter-kit-easy` (`.github/workflows/pages.yml`, GitHub Actions).
+  O `site/gerar.mjs` gera as páginas a partir do README da raiz (dividido por seção), dos README das
+  skills, do CHANGELOG e do README dos experimentos; link para arquivo inexistente, âncora morta ou
+  seção nova do README sem página param o build. O `site/verifica-links.mjs` confere o HTML
+  construído com o prefixo de produção. A demo roda ao vivo em `/fluxo/`.
+
+### Validado
+
+- Revisão de fidelidade da demo pelo Codex, contra os `SKILL.md` e as references: 53 itens (5 erros,
+  13 imprecisões, 32 omissões, 3 sugestões). Erros e imprecisões corrigidos; a maioria conferida na fonte
+  pela sessão, o resto aplicado como o revisor citou; das omissões, entraram as de maior peso — a demo é resumo e não substitui o `SKILL.md`. O
+  texto corrigido não passou por uma segunda revisão independente.
+- Site: build local com `DOCS_BASE=/laravel-ai-skills`, `verifica-links.mjs` sem link quebrado, e
+  captura das páginas nos dois temas e a 390 px, sem erro de console.
+
+### Não medido
+
+- O exemplo da demo (cupom de desconto) é ilustrativo; os números nos quadros não vêm de execução.
+- O workflow do Pages não rodou: depende de push e de `Settings → Pages → Source` em GitHub Actions.
+  A conferência de acessibilidade (axe) do site do kit não foi portada.
+
 ## 2026-10-20 — feature-wiki 4.2.1 e feature-quality-gate 1.9.1 — qualidade do `08` medida
 
 ### Medido — [Parte 2 da rodada 2026-10-20](experimentos/2026-10-20-roteiro-manual/RELATORIO-PARTE-2.md)

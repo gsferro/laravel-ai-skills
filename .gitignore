@@ -31,3 +31,6 @@ auth.json
 
 .idea
 __pycache__/
+
+# Intermediários da gravação da demo (art/fluxo/gravar.mjs)
+art/fluxo/.tmp/

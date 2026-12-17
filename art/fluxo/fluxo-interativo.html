@@ -1,0 +1,893 @@
+<!doctype html>
+<!--
+  Demo interativa da esteira feature-wiki e das skills derivadas.
+  Arquivo autocontido: abra direto no navegador (file://), sem servidor e sem internet.
+
+  Parâmetros de URL (usados também para gravar o vídeo e os GIFs — ver art/fluxo/gravar.mjs):
+    ?cenario=completo   abre num cenário (ids na constante CENARIOS)
+    &autoplay=1         começa tocando
+    &gravar=1           modo gravação: esconde controles e marca window.__fim = true no último quadro
+    &vel=1.5            velocidade (0.5 a 3)
+
+  O cenário de exemplo (cupom de desconto) é ilustrativo. Os passos, artefatos, scripts e vereditos
+  seguem os SKILL.md de .ai/skills/; não há número medido nesta página.
+-->
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Esteira feature-wiki</title>
+<style>
+:root {
+  --bg: #f6f6f7; --panel: #ffffff; --ink: #0b0b0c; --muted: #5b5b66; --faint: #9a9aa6;
+  --line: #e4e4e9; --soft: #f1f1f4; --red: #ff2d20; --red-soft: #fff0ef;
+  --fw: #ff2d20; --ftd: #2563eb; --fqg: #7c3aed; --ft: #d97706; --r2r: #059669; --ext: #475569; --usr: #db2777;
+  --ok: #059669; --ok-soft: #e7f7f0; --warn: #b45309; --warn-soft: #fff6e6; --bad: #dc2626; --bad-soft: #fdecec;
+  --term: #111218; --term-ink: #d9dbe3; --term-dim: #8b8fa3;
+  --shadow: 0 1px 2px rgba(0,0,0,.05), 0 8px 24px rgba(0,0,0,.06);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0d0e12; --panel: #16171d; --ink: #ececf1; --muted: #a3a6b4; --faint: #6c6f7e;
+    --line: #2a2c35; --soft: #1d1f27; --red-soft: #2a1514;
+    --ok-soft: #10261f; --warn-soft: #2a2012; --bad-soft: #2c1517;
+    --term: #08090c; --shadow: 0 1px 2px rgba(0,0,0,.4), 0 8px 24px rgba(0,0,0,.35);
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0d0e12; --panel: #16171d; --ink: #ececf1; --muted: #a3a6b4; --faint: #6c6f7e;
+  --line: #2a2c35; --soft: #1d1f27; --red-soft: #2a1514;
+  --ok-soft: #10261f; --warn-soft: #2a2012; --bad-soft: #2c1517;
+  --term: #08090c; --shadow: 0 1px 2px rgba(0,0,0,.4), 0 8px 24px rgba(0,0,0,.35);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { background: var(--bg); color: var(--ink); }
+body { font: 14px/1.45 "Inter", "Segoe UI", system-ui, -apple-system, sans-serif; min-height: 100vh; }
+code, .mono { font-family: "Space Mono", "Cascadia Mono", Consolas, "SFMono-Regular", monospace; font-size: .92em; }
+code { background: var(--soft); border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; }
+button { font: inherit; color: inherit; cursor: pointer; }
+
+.app { max-width: 1280px; margin: 0 auto; padding: 14px 16px 16px; display: grid; gap: 12px;
+  grid-template-columns: 250px minmax(0, 1fr) 290px; grid-template-rows: auto 1fr auto;
+  grid-template-areas: "top top top" "rail stage tree" "ctl ctl ctl"; }
+
+/* topo */
+.top { grid-area: top; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
+.brand { display: flex; align-items: center; gap: 10px; margin-right: auto; }
+.brand svg { width: 26px; height: 26px; fill: var(--red); flex: none; }
+.brand h1 { font-size: 17px; font-weight: 800; letter-spacing: -.3px; }
+.brand small { display: block; font-size: 12px; color: var(--muted); font-weight: 500; }
+.tag { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .6px; padding: 3px 8px;
+  border-radius: 999px; background: var(--warn-soft); color: var(--warn); border: 1px solid color-mix(in srgb, var(--warn) 30%, transparent); }
+.tabs { display: flex; flex-wrap: wrap; gap: 5px; width: 100%; }
+.tab { border: 1px solid var(--line); background: var(--panel); border-radius: 999px; padding: 4px 10px; font-size: 12px; font-weight: 600; color: var(--muted); }
+.tab:hover { color: var(--ink); border-color: var(--faint); }
+.tab[aria-selected="true"] { background: var(--ink); color: var(--panel); border-color: var(--ink); }
+.tab .n { opacity: .55; margin-right: 4px; font-weight: 700; }
+.toolbtn { border: 1px solid var(--line); background: var(--panel); border-radius: 8px; padding: 6px 10px; font-size: 12.5px; font-weight: 600; }
+.toolbtn:hover { border-color: var(--faint); }
+
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); }
+.ptitle { font-size: 11px; font-weight: 800; letter-spacing: .8px; text-transform: uppercase; color: var(--faint); padding: 12px 14px 6px; }
+
+/* trilho de steps */
+.rail { grid-area: rail; padding-bottom: 8px; align-self: start; }
+.rail ol { list-style: none; padding: 0 8px; }
+.st { display: grid; grid-template-columns: 30px 1fr; align-items: center; gap: 8px; padding: 2.5px 6px; border-radius: 8px;
+  cursor: pointer; position: relative; transition: background .25s; }
+.st:hover { background: var(--soft); }
+.st .num { width: 28px; height: 22px; border-radius: 6px; display: grid; place-items: center; font-size: 11.5px; font-weight: 800;
+  border: 1.5px solid var(--line); color: var(--faint); background: var(--panel); transition: all .3s; }
+.st .lbl { font-size: 12.5px; font-weight: 600; color: var(--muted); line-height: 1.2; transition: color .3s; }
+.st .lbl em { display: block; font-style: normal; font-weight: 500; font-size: 11px; color: var(--faint); }
+.st.cond .num { border-style: dashed; }
+.st.done .num { background: var(--ok-soft); border-color: var(--ok); color: var(--ok); }
+.st.done .lbl { color: var(--ink); }
+.st.skip .num { background: var(--soft); border-color: var(--line); color: var(--faint); text-decoration: line-through; }
+.st.skip .lbl { color: var(--faint); text-decoration: line-through; }
+.st.loop .num { background: var(--bad-soft); border-color: var(--bad); color: var(--bad); }
+.st.active { background: var(--red-soft); }
+.st.active .num { background: var(--red); border-color: var(--red); color: #fff; box-shadow: 0 0 0 4px color-mix(in srgb, var(--red) 20%, transparent); }
+.st.active .lbl { color: var(--ink); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 10px; padding: 10px 14px 4px; font-size: 11px; color: var(--muted); border-top: 1px solid var(--line); margin-top: 8px; }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 4px; vertical-align: -1px; border: 1.5px solid; }
+
+/* palco */
+.stage { grid-area: stage; display: flex; flex-direction: column; min-height: 540px; overflow: hidden; }
+.stage-head { padding: 16px 20px 12px; border-bottom: 1px solid var(--line); display: grid; gap: 8px; }
+.crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.skill { font-size: 11.5px; font-weight: 800; padding: 3px 9px; border-radius: 999px; color: #fff; letter-spacing: .2px; }
+.who { font-size: 11.5px; font-weight: 600; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); background: var(--soft); }
+.who.sub::before { content: "↳ sub-agente · "; color: var(--faint); }
+.who.usr { border-color: color-mix(in srgb, var(--usr) 40%, transparent); color: var(--usr); background: color-mix(in srgb, var(--usr) 8%, transparent); }
+.stage h2 { font-size: 22px; line-height: 1.2; letter-spacing: -.4px; font-weight: 800; }
+.stage h2 .sn { color: var(--red); margin-right: 6px; }
+.stage-body { padding: 14px 20px 16px; display: grid; gap: 12px; align-content: start; flex: 1; }
+.points { list-style: none; display: grid; gap: 7px; }
+.points li { position: relative; padding-left: 18px; font-size: 14.5px; }
+.points li::before { content: ""; position: absolute; left: 3px; top: .62em; width: 7px; height: 7px; border-radius: 2px; background: var(--red); }
+.reveal { opacity: 0; transform: translateY(6px); animation: in .45s ease forwards; }
+@keyframes in { to { opacity: 1; transform: none; } }
+
+.card { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; background: var(--soft); font-size: 13.5px; }
+.card.q { border-left: 4px solid var(--usr); }
+.card.q .qh { font-family: "Space Mono", Consolas, monospace; font-size: 12px; color: var(--muted); margin-bottom: 3px; }
+.card.q .rec { margin-top: 5px; color: var(--ok); font-weight: 600; }
+.card.v { display: flex; align-items: center; gap: 12px; }
+.card.v .vv { font-weight: 800; font-size: 15px; padding: 6px 12px; border-radius: 8px; white-space: nowrap; }
+.vv.ok { background: var(--ok-soft); color: var(--ok); } .vv.warn { background: var(--warn-soft); color: var(--warn); } .vv.bad { background: var(--bad-soft); color: var(--bad); } .vv.na { background: var(--soft); color: var(--muted); border: 1px solid var(--line); }
+.card.branch { border-left: 4px solid var(--ft); }
+.card.tbl table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.card.tbl td, .card.tbl th { text-align: left; padding: 4px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.card.tbl th { color: var(--faint); font-size: 11px; text-transform: uppercase; letter-spacing: .5px; }
+.card.tbl tr:last-child td { border-bottom: 0; }
+
+.term { background: var(--term); color: var(--term-ink); border-radius: 10px; padding: 10px 12px; font: 12.5px/1.55 "Space Mono", "Cascadia Mono", Consolas, monospace; overflow-x: auto; }
+.term div { white-space: pre-wrap; word-break: break-word; }
+.term .c { color: #fff; } .term .c::before { content: "$ "; color: var(--red); }
+.term .o { color: var(--term-dim); } .term .g { color: #4ade80; } .term .y { color: #fbbf24; } .term .r { color: #f87171; }
+
+/* árvore da wiki */
+.tree { grid-area: tree; align-self: start; padding-bottom: 10px; }
+.estado { margin: 0 12px 8px; padding: 8px 10px; border-radius: 8px; background: var(--soft); border: 1px solid var(--line); font-size: 12px; }
+.estado b { display: block; font-size: 10.5px; text-transform: uppercase; letter-spacing: .6px; color: var(--faint); }
+.estado span { font-family: "Space Mono", Consolas, monospace; font-weight: 700; }
+.root { font-family: "Space Mono", Consolas, monospace; font-size: 11px; color: var(--muted); padding: 2px 14px 6px; word-break: break-all; }
+.files { list-style: none; padding: 0 8px; }
+.f { display: grid; grid-template-columns: 16px 1fr auto; gap: 6px; align-items: center; padding: 3.5px 6px; border-radius: 6px;
+  font-family: "Space Mono", Consolas, monospace; font-size: 12px; color: var(--faint); transition: background .4s, color .4s; position: relative; }
+.f .ic { width: 12px; height: 14px; border: 1.5px solid currentColor; border-radius: 2px; opacity: .7; }
+.f.dir .ic { height: 11px; border-radius: 2px 2px 3px 3px; }
+.f.ind { margin-left: 16px; }
+.f .bd { font-family: "Inter", "Segoe UI", sans-serif; font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: .5px; padding: 1px 6px; border-radius: 999px; }
+.f.on { color: var(--ink); }
+.f.new { background: var(--ok-soft); } .f.new .bd { background: var(--ok); color: #fff; }
+.f.upd { background: var(--warn-soft); } .f.upd .bd { background: var(--warn); color: #fff; }
+.f.hidden { display: none; }
+.f[data-tip]:hover::after { content: attr(data-tip); position: absolute; z-index: 5; right: 100%; top: 0; margin-right: 8px; width: 240px;
+  background: var(--ink); color: var(--panel); font: 12px/1.4 "Inter", "Segoe UI", sans-serif; padding: 8px 10px; border-radius: 8px; }
+.sep { height: 1px; background: var(--line); margin: 8px 14px; }
+.pr { margin: 8px 12px 0; padding: 8px 10px; border-radius: 8px; border: 1px dashed var(--line); font-size: 12px; color: var(--muted); }
+.pr.open { border-style: solid; border-color: var(--ok); color: var(--ok); background: var(--ok-soft); font-weight: 700; }
+
+/* controles */
+.ctl { grid-area: ctl; display: grid; grid-template-columns: auto 1fr auto; gap: 14px; align-items: center; padding: 10px 14px; }
+.btns { display: flex; gap: 6px; }
+.btn { width: 36px; height: 34px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); display: grid; place-items: center; }
+.btn:hover { border-color: var(--faint); }
+.btn svg { width: 16px; height: 16px; fill: currentColor; }
+.btn.play { background: var(--red); border-color: var(--red); color: #fff; }
+.bar { display: flex; gap: 3px; height: 26px; align-items: center; }
+.seg { flex: 1; height: 8px; border-radius: 4px; background: var(--line); cursor: pointer; position: relative; overflow: hidden; }
+.seg:hover { height: 12px; }
+.seg.past { background: color-mix(in srgb, var(--red) 55%, var(--line)); }
+.seg.cur { background: var(--line); }
+.seg.cur::after { content: ""; position: absolute; inset: 0; width: var(--p, 0%); background: var(--red); }
+.meta { display: flex; align-items: center; gap: 10px; font-size: 12px; color: var(--muted); white-space: nowrap; }
+.meta select { font: inherit; border: 1px solid var(--line); background: var(--panel); color: var(--ink); border-radius: 6px; padding: 3px 4px; }
+
+/* intro de cenário */
+.intro { display: grid; gap: 14px; align-content: center; padding: 28px 30px; flex: 1; }
+.intro .kicker { font-size: 12px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; color: var(--red); }
+.intro h3 { font-size: 30px; line-height: 1.15; letter-spacing: -.8px; font-weight: 800; }
+.intro p { font-size: 15.5px; color: var(--muted); max-width: 640px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--soft); }
+
+/* modal de triagem */
+dialog { border: 1px solid var(--line); border-radius: 14px; background: var(--panel); color: var(--ink); max-width: 560px; width: calc(100% - 32px); padding: 0; box-shadow: var(--shadow); }
+dialog::backdrop { background: rgba(10,10,14,.45); }
+.dlg { padding: 18px 20px; display: grid; gap: 12px; }
+.dlg h3 { font-size: 18px; }
+.dlg .qq { font-size: 14.5px; font-weight: 600; }
+.dlg .opts { display: flex; flex-wrap: wrap; gap: 8px; }
+.dlg .opts button { border: 1px solid var(--line); background: var(--soft); border-radius: 8px; padding: 8px 12px; font-weight: 600; }
+.dlg .opts button:hover { border-color: var(--red); }
+.dlg .res { border-left: 4px solid var(--red); padding: 8px 12px; background: var(--soft); border-radius: 6px; }
+.dlg .foot { display: flex; justify-content: space-between; gap: 8px; }
+
+/* gravação */
+body.rec .ctl .btns, body.rec .meta select, body.rec .toolbtn { display: none; }
+body.rec .app { padding-top: 12px; }
+body.rec .ctl { grid-template-columns: 1fr auto; }
+body.rec .points li { font-size: 15.5px; }
+body.rec .stage h2 { font-size: 23px; }
+body.rec .tab:not([aria-selected="true"]), body.rec .legend { display: none; }
+body.rec .app { grid-template-columns: 230px minmax(0, 1fr) 270px; }
+
+@media (max-width: 1080px) {
+  .app { grid-template-columns: 1fr; grid-template-areas: "top" "stage" "tree" "rail" "ctl"; }
+  .stage { min-height: 0; }
+  .ctl { grid-template-columns: 1fr; }
+  .meta { justify-content: space-between; }
+  .f[data-tip]:hover::after { right: auto; left: 0; top: 100%; margin: 4px 0 0; }
+}
+@media (min-width: 700px) and (max-width: 1080px) {
+  .app { grid-template-columns: 1fr 1fr; grid-template-areas: "top top" "stage stage" "rail tree" "ctl ctl"; }
+  .ctl { grid-template-columns: auto 1fr; } .ctl .meta { grid-column: 1 / -1; }
+}
+@media (prefers-reduced-motion: reduce) { .reveal { animation-duration: .01s; } }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="brand">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23.642 5.43a.364.364 0 01.014.1v5.149c0 .135-.073.26-.189.326l-4.323 2.49v4.934a.378.378 0 01-.188.326L9.93 23.949a.316.316 0 01-.066.027c-.008.002-.016.008-.024.01a.348.348 0 01-.192 0c-.011-.002-.02-.008-.03-.012-.02-.008-.042-.014-.062-.025L.533 18.755a.376.376 0 01-.189-.326V2.974c0-.033.005-.066.014-.098.003-.012.01-.02.014-.032a.369.369 0 01.023-.058c.004-.013.015-.022.023-.033l.033-.045c.012-.01.025-.018.037-.027.014-.012.027-.024.041-.034H.53L5.043.05a.375.375 0 01.375 0L9.93 2.647h.002c.015.01.027.021.04.033l.038.027c.013.014.02.03.033.045.008.011.02.021.025.033.01.02.017.038.024.058.003.011.01.021.013.032.01.031.014.064.014.098v9.652l3.76-2.164V5.527c0-.033.004-.066.013-.098.003-.01.01-.02.013-.032a.487.487 0 01.024-.059c.007-.012.018-.02.025-.033.012-.015.021-.03.033-.043.012-.012.025-.02.037-.028.014-.01.026-.023.041-.032h.001l4.513-2.598a.375.375 0 01.375 0l4.513 2.598c.016.01.027.021.042.031.012.01.025.018.036.028.013.014.022.03.034.044.008.012.019.021.024.033.011.02.018.04.024.06.006.01.012.021.015.032zm-.74 5.032V6.179l-1.578.908-2.182 1.256v4.283zm-4.51 7.75v-4.287l-2.147 1.225-6.126 3.498v4.325zM1.093 3.624v14.588l8.273 4.761v-4.325l-4.322-2.445-.002-.003H5.04c-.014-.01-.025-.021-.04-.031-.011-.01-.024-.018-.035-.027l-.001-.002c-.013-.012-.021-.025-.031-.039-.01-.012-.021-.023-.028-.037v-.002c-.008-.014-.013-.031-.02-.047-.006-.016-.014-.027-.018-.043a.49.49 0 01-.008-.057c-.002-.014-.006-.027-.006-.041V5.789l-2.18-1.257zM5.23.81L1.47 2.974l3.76 2.164 3.758-2.164zm1.956 13.505l2.182-1.256V3.624l-1.58.91-2.182 1.255v9.435zm11.581-10.95l-3.76 2.163 3.76 2.163 3.759-2.164zm-.376 4.978L16.21 7.087 14.63 6.18v4.283l2.182 1.256 1.58.908zm-8.65 9.654l5.514-3.148 2.756-1.572-3.757-2.163-4.323 2.489-3.941 2.27z"/></svg>
+      <div><h1>Esteira feature-wiki</h1><small>do requisito ao PR, com as skills derivadas</small></div>
+    </div>
+    <span class="tag" title="Exemplo didático. Os passos seguem os SKILL.md; nenhum número desta página foi medido.">cenário ilustrativo</span>
+    <button class="toolbtn" id="btnTriagem" type="button">Qual caminho é o meu?</button>
+    <button class="toolbtn" id="btnTema" type="button" aria-label="Alternar tema">◐ tema</button>
+    <nav class="tabs" id="tabs" role="tablist" aria-label="Cenários"></nav>
+  </header>
+
+  <aside class="rail panel" aria-label="Steps da esteira">
+    <div class="ptitle">Steps</div>
+    <ol id="rail"></ol>
+    <div class="legend">
+      <span><i style="border-color:var(--red);background:var(--red)"></i>agora</span>
+      <span><i style="border-color:var(--ok);background:var(--ok-soft)"></i>feito</span>
+      <span><i style="border-color:var(--bad);background:var(--bad-soft)"></i>volta</span>
+      <span><i style="border-color:var(--faint);border-style:dashed"></i>condicional</span>
+    </div>
+  </aside>
+
+  <main class="stage panel" id="stage" aria-live="polite"></main>
+
+  <aside class="tree panel" aria-label="Artefatos">
+    <div class="ptitle">Artefatos</div>
+    <div class="estado"><b>03-progresso.md · Estado</b><span id="estado">—</span></div>
+    <div class="root">wikis/specs/feature/cupons/cupom-desconto/</div>
+    <ul class="files" id="files"></ul>
+    <div class="sep"></div>
+    <ul class="files" id="files2"></ul>
+    <div class="pr" id="pr">PR: ainda não aberto</div>
+  </aside>
+
+  <footer class="ctl panel">
+    <div class="btns">
+      <button class="btn" id="bPrev" type="button" aria-label="Quadro anterior"><svg viewBox="0 0 16 16"><path d="M3 2h2v12H3zM14 2v12L6 8z"/></svg></button>
+      <button class="btn play" id="bPlay" type="button" aria-label="Tocar ou pausar"><svg viewBox="0 0 16 16" id="playIcon"><path d="M4 2l10 6-10 6z"/></svg></button>
+      <button class="btn" id="bNext" type="button" aria-label="Próximo quadro"><svg viewBox="0 0 16 16"><path d="M11 2h2v12h-2zM2 2v12l8-6z"/></svg></button>
+    </div>
+    <div class="bar" id="bar"></div>
+    <div class="meta">
+      <span id="count">1 / 1</span>
+      <select id="vel" aria-label="Velocidade">
+        <option value="0.5">0,5×</option><option value="0.75">0,75×</option><option value="1" selected>1×</option><option value="1.5">1,5×</option><option value="2">2×</option>
+      </select>
+      <span class="mono" style="color:var(--faint)">espaço · ← →</span>
+    </div>
+  </footer>
+</div>
+
+<dialog id="dlg"><div class="dlg" id="dlgBody"></div></dialog>
+
+<script>
+"use strict";
+
+/* ---------- skills e atores ---------- */
+const SK = {
+  fw:  { n: "feature-wiki",          c: "var(--fw)" },
+  ftd: { n: "feature-test-design",   c: "var(--ftd)" },
+  fqg: { n: "feature-quality-gate",  c: "var(--fqg)" },
+  ft:  { n: "feature-tickets",       c: "var(--ft)" },
+  r2r: { n: "requirement-to-rule",   c: "var(--r2r)" },
+  pt:  { n: "Ponytail",              c: "var(--ext)" },
+  cr:  { n: "/code-review",          c: "var(--ext)" },
+  usr: { n: "você decide",           c: "var(--usr)" },
+};
+
+/* ---------- trilho ---------- */
+const STEPS = [
+  { id: "tri", n: "?",  t: "Triagem",            s: "precisa de wiki?" },
+  { id: "s0",  n: "0",  t: "Requisito",          s: "captura verbatim" },
+  { id: "s1",  n: "1",  t: "Branch e pasta" },
+  { id: "s2",  n: "2",  t: "Nome da feature" },
+  { id: "s3",  n: "3",  t: "Pesquisa",           s: "código, Livewire, testes" },
+  { id: "s4",  n: "4",  t: "Wiki 00–03",         s: "entrevista em três raias" },
+  { id: "s5",  n: "5",  t: "Revisão profunda",   s: "premissas × código" },
+  { id: "s6",  n: "6",  t: "Ponytail",           s: "corta o 01 e o 02" },
+  { id: "s7",  n: "7",  t: "Casos de teste",     s: "04 e 05" },
+  { id: "s8",  n: "8",  t: "Tickets",            s: "condicional", cond: true },
+  { id: "imp", n: "▶",  t: "Implementação",      s: "sem número" },
+  { id: "s9",  n: "9",  t: "Revisão do diff",    s: "quem não implementou" },
+  { id: "s10", n: "10", t: "Reconciliação",      s: "wiki × código × docs" },
+  { id: "rm",  n: "08", t: "Roteiro manual",     s: "condicional", cond: true },
+  { id: "s11", n: "11", t: "Quality gate e PR",  s: "06 + veredito" },
+  { id: "s12", n: "12", t: "Candidatos a rule",  s: ".ai/rules/" },
+];
+const STEP = Object.fromEntries(STEPS.map(s => [s.id, s]));
+
+/* ---------- artefatos ---------- */
+const FILES = [
+  { id: "00", t: "00-requisito.md",         tip: "Fonte da verdade: requisito verbatim, RQ-##, Perguntas ao Solicitante, Premissas (P-nn), Fora de Escopo e Adendos. Escrito pela sessão no step 4." },
+  { id: "01", t: "01-plano-acao.md",        tip: "PRD: cada passo cita o RQ ou a P-nn que atende. Natureza da Wiki, Superfície de UI, Decisões de Desenho." },
+  { id: "02", t: "02-decisoes-arquiteturais.md", tip: "ADR: só decisões que passam nos três portões, mais a Superfície Livewire." },
+  { id: "03", t: "03-progresso.md",         tip: "Estado, Auditoria Pré-Implementação, Testes, Tickets, Despachos, Verificação Final, Quality Gate, Candidatos a Rule." },
+  { id: "04", t: "04-casos-de-teste.md",    tip: "Derivado pela feature-test-design no step 7, do 00 e nunca do código: Mapa de Regras, Costuras de Teste, Gherkin pt-BR, mutantes." },
+  { id: "05", t: "05-casos-de-teste-browser.md", tip: "Condicional: nasce quando a costura de teste pede browser (CT-B)." },
+  { id: "06", t: "06-relatorio-qa.md",      tip: "Relatório do feature-quality-gate: Matriz de Rastreabilidade, 12 dimensões, achados roteados e veredito." },
+  { id: "07", t: "07-tickets/",             dir: true, tip: "Só quando fatiado: um arquivo por ticket vertical, mais o quadro 07-tickets/README.md gerado pelo indice.sh." },
+  { id: "t1", t: "01-…md  02-…md  …",       ind: true, tip: "Tickets NN-slug.md com Status, RQ cobertas, CT e passos do 01. Um ticket por sessão nova, ou por um construtor que recebe só a fatia." },
+  { id: "08", t: "08-roteiro-teste-manual.md", tip: "Opcional: roteiro manual com esperado rastreado a CT/CT-B/RQ/P-nn. Gerado depois do step 10, auditado na L8." },
+];
+const FILES2 = [
+  { id: "code",  t: "app/ · tests/",           dir: true, tip: "Código e testes da feature. Os testes de backend nascem do Gherkin do 04 (executor-ct)." },
+  { id: "glos",  t: "wikis/glossario.md",      tip: "Glossário do projeto: termo decidido entra na hora (steps 3–5)." },
+  { id: "index", t: "wikis/specs/INDEX.md",    tip: "Quadro entre features, gerado pelo indice.sh da feature-tickets; nunca editado à mão." },
+  { id: "rules", t: ".ai/rules/",              dir: true, tip: "Project Rules do Laravel Boost, gravadas pela requirement-to-rule via record-rule, com index.md." },
+];
+
+/* ---------- blocos reutilizáveis ---------- */
+const B = {
+  intro: (kicker, title, text, chips) => ({ intro: true, kicker, title, text, chips, d: 5200 }),
+
+  triagemSim: (motivo) => ({ st: "tri", sk: "fw", who: ["Sessão principal"], t: "Precisa de wiki?",
+    pts: [motivo || "O pedido adiciona lógica de negócio, altera fluxo de dados ou cria arquivos de código.",
+          "Critério da skill: sem nada disso (typo, CSS isolado, bump), não há wiki."],
+    card: { type: "branch", html: "Decisão: <b>invocar a feature-wiki</b>." } }),
+
+  req: () => ({ st: "s0", sk: "fw", who: ["Sessão principal"], t: "Capturar o requisito — primeiro ato",
+    pts: ["Antes de branch, nome ou pesquisa: o pedido é guardado <b>verbatim</b>, com a origem.",
+          "Ele será o oráculo do quality gate — nada é interpretado ainda."],
+    card: { type: "tbl", rows: [["Origem", "card do board"], ["Texto", "“O cliente aplica um cupom no checkout; cupom vencido ou esgotado não vale…”"]] } }),
+
+  branch: () => ({ st: "s1", sk: "fw", who: ["Sessão principal"], t: "Descobrir branch e pasta",
+    log: [["c", "git rev-parse --abbrev-ref HEAD"], ["o", "feature/cupons"], ["g", "pasta base: wikis/specs/feature/cupons/"]] }),
+
+  nome: () => ({ st: "s2", sk: "fw", who: ["Sessão principal"], t: "Definir o nome da feature",
+    pts: ["Derivado do requisito capturado, em <code>kebab-case</code>: descreve a feature, não o ticket.",
+          "Só pergunta se o nome muda o escopo ou conflita com wiki existente."],
+    log: [["g", "wikis/specs/feature/cupons/cupom-desconto/"]] }),
+
+  pesquisa: () => ({ st: "s3", sk: "fw", who: ["Sessão principal", { sub: "mecânico · leitura" }], t: "Pesquisa e contexto",
+    pts: ["Lê o código real que a feature toca, antes de escrever uma linha da wiki.",
+          "Superfície Livewire: páginas, widgets e componentes afetados.",
+          "Stack de testes: define se haverá CT-B (browser).",
+          "<code>search-docs</code> do Boost para o comportamento do framework."],
+    files: { glos: "upd" } }),
+
+  wiki: (extra) => ({ st: "s4", sk: "fw", who: ["Sessão principal", { usr: "você · solicitante" }], t: "Criar 00, 01, 02 e 03",
+    pts: ["<b>00</b>: requisito bruto decomposto em <code>RQ-01…RQ-n</code>, Premissas e Fora de Escopo.",
+          "<b>Entrevista em três raias</b>: fato → o agente; desenho → a sessão no rotineiro, o desenvolvedor no material; requisito → o solicitante.",
+          "<b>01</b> PRD: todo passo cita o <code>RQ</code> que atende. <b>02</b> ADR: só o que passa nos três portões.",
+          "<b>03</b>: <code>Estado: em planejamento</code> + <code>Entendimento confirmado</code>."].concat(extra || []),
+    card: { type: "q", head: "❓ Q1 · raia: requisito · afeta: RQ-03 · depende de: —",
+            q: "Cupom e promoção do produto acumulam?",
+            rec: "➡️ Recomendação: não acumulam — a opção que falha fechado." },
+    files: { "00": "new", "01": "new", "02": "new", "03": "new" }, estado: "em planejamento" }),
+
+  revisao: () => ({ st: "s5", sk: "fw", who: ["Sessão principal"], t: "Revisão profunda pós-escrita",
+    pts: ["Revalida cada premissa do plano contra o código real: imports, assinaturas, relações, factories.",
+          "Varredura da classe irmã: onde a irmã existente é citada, conferir se a nova também precisa entrar.",
+          "Premissa errada corrige o 01; o 03 registra em Auditoria Pré-Implementação."],
+    files: { "01": "upd", "03": "upd" } }),
+
+  ponytail: () => ({ st: "s6", sk: "pt", who: ["Sessão principal"], t: "Auditar a wiki com Ponytail",
+    pts: ["<code>/ponytail:ponytail-review</code> sobre o 01 e o 02 — automático, sem esperar pedido.",
+          "Passo desnecessário sai do 01 e do 03; abstração prematura vira YAGNI.",
+          "Revisa o <b>plano</b>, não o código. Só depois nasce o 04."],
+    log: [["c", "/ponytail:ponytail-review wikis/specs/feature/cupons/cupom-desconto/"], ["y", "corte: passo 6 (cache de cupons) — YAGNI"], ["g", "01 e 03 atualizados"]],
+    files: { "01": "upd", "02": "upd", "03": "upd" } }),
+
+  testes: (com05) => ({ st: "s7", sk: "ftd", who: ["Sessão principal", { sub: "feature-test-design" }, { sub: "fw-adversario-ct" }], t: "Derivar os casos de teste",
+    pts: ["Entrada: o <b>00 inteiro</b>; do 01 só paths, rotas e Superfície de UI; do 02 só a Superfície Livewire.",
+          "Proibido usar a implementação como fonte. RQ aberta não gera cenário.",
+          "Perfil P×I → SFDIPOT → Mapa de Regras → costuras → técnica formal → Gherkin pt-BR.",
+          "Gate de falsificabilidade: cada cenário mata um mutante. Depois, revisão adversarial."],
+    files: com05 === false ? { "04": "new", "03": "upd" } : { "04": "new", "05": "new", "03": "upd" } }),
+
+  semTickets: () => ({ st: "s8", sk: "fw", who: ["Sessão principal"], t: "Fatiar em tickets? Não.",
+    pts: ["Sinais: 18+ RQ vigentes, 60+ CT, sessão compactada, mais de 30 perguntas de requisito ou refatoração larga.",
+          "Nenhum sinal: cabe numa sessão — fatiar custaria quiz e N sessões."],
+    log: [["o", "## Tickets"], ["g", "Não fatiado — 2026-…: 7 RQ vigentes, 24 CT, compactação: não, 3 perguntas de requisito — nenhum sinal"]],
+    marks: { s8: "skip" }, files: { "03": "upd" } }),
+
+  impl: () => ({ st: "imp", sk: "fw", who: ["Sessão principal", { sub: "executor-ct" }, { sub: "construtor" }], t: "Implementar os passos do 01",
+    pts: ["O 04 é o contrato. O teste nasce do Gherkin pelo <code>executor-ct</code>; o código, pelo <code>construtor</code>.",
+          "Passo <code>Bloqueado por: RQ-nn (aberta — Qn)</code> não é implementado.",
+          "Baseline da suíte completa em {base}, registrada antes do primeiro commit. Ponytail ativo; Pest 5 com <code>--tia</code>."],
+    log: [["c", "vendor/bin/pest --tia --filter=CupomDesconto"], ["g", "Tests: 24 passed"]],
+    files: { code: "new", "03": "upd" }, estado: "em implementação" }),
+
+  diff: () => ({ st: "s9", sk: "cr", who: ["Sessão principal", { sub: "fw-revisor-diff · sem a wiki" }], t: "Revisão de código do diff",
+    pts: ["Roda assim que a suíte fica verde, <b>antes</b> da reconciliação. É o gate que mais pega defeito.",
+          "Quem revisa não é quem implementou: contexto novo, sem o PRD, sobre a árvore final — commits, staged, unstaged e untracked.",
+          "Antes, um <code>mecânico</code> re-varre a Superfície Livewire do 02 sobre o diff final.",
+          "Achado sem RQ que o cubra: <code>P-nn</code> no 00 → CT com Origem = P-nn → correção. Violação de RQ existente: CT com Origem = RQ-nn."],
+    log: [["c", "git diff main...HEAD -- . ':(exclude)wikis'"], ["y", "achado: cupom aceito com valor nulo (gate falha aberto)"], ["g", "P-01 → CT-25 → correção"]],
+    files: { "00": "upd", "04": "upd", code: "upd", "03": "upd" }, estado: "em revisão" }),
+
+  reconc: (com08) => ({ st: "s10", sk: "fw", who: ["Sessão principal", { sub: "mecânico" }], t: "Reconciliação pós-implementação",
+    pts: ["Fontes fechadas: 01, 02, 04, 05, 03" + (com08 ? ", 08" : "") + ", docs pt e en, CHANGELOG, README e rules casadas.",
+          "Desvio corrige a fonte; o 03 só aponta. Checkbox fecha com evidência inline.",
+          "Critério: saída <b>vazia</b> de cada conferência, colada na Verificação Final."],
+    log: [["c", "bash {skills}/feature-wiki/scripts/rastreabilidade.sh {wiki}"], ["c", "bash {skills}/feature-wiki/scripts/citacoes.sh {wiki}"], ["c", "bash {skills}/feature-wiki/scripts/ids-ct.sh {wiki} 'tests/**/CupomDesconto/*.php'"],
+          ["c", "bash {skills}/feature-wiki/scripts/conformidade-rules.sh {wiki} main"], ["c", "bash {skills}/feature-wiki/scripts/checkbox-sem-evidencia.sh {wiki}"], ["g", "exit 0 · silêncio"]],
+    files: { "01": "upd", "02": "upd", "04": "upd", "03": "upd" } }),
+
+  semRoteiro: () => ({ st: "rm", sk: "fw", who: ["Sessão principal"], t: "Roteiro manual: não",
+    pts: ["A decisão foi tomada no step 4 e está só no 03:",
+          "Sem decisão <code>sim</code>, nada de 08. O fluxo segue para o step 11."],
+    log: [["o", "Roteiro manual: não — 2026-… — fonte: resposta a Q2 — feature sem homologação"]],
+    marks: { rm: "skip" } }),
+
+  gate: (veredito, tone, extra, perfil) => ({ st: "s11", sk: "fqg", who: ["Sessão principal", { sub: "fw-qa-gate · contexto novo, sem editar (no Claude Code: opus, sem Edit/Write)" }], t: "Quality gate — antes do PR",
+    pts: (["Confronta <b>00 × PRD × app rodando</b>: acha a omissão silenciosa (RQ sem passo, sem CT, sem código).",
+           "Perfil por risco: " + (perfil || "<b>Completo</b> — cupom mexe com dinheiro, domínio sensível: A a L, K com <code>--mutate</code>, até 3 ciclos") + ". Dimensão pulada é declarada.",
+           "Retorno entre <code>&lt;&lt;&lt;06</code> e <code>&gt;&gt;&gt;06</code>; a sessão grava sem editar."]).concat(extra || []),
+    card: { type: "v", v: veredito, tone, html: tone === "warn" ? "Sem Blocker nem Major; um Minor ficou aberto (exemplo). <b>Não bloqueia</b>: o débito, com a causa, vai para o 03." : "" },
+    files: { "06": "new", "03": "upd" } }),
+
+  pr: () => ({ st: "s11", sk: "fw", who: ["Sessão principal"], t: "Fechar o 03 e abrir o PR",
+    pts: ["Ciclo, veredito e data em <code>## Quality Gate</code>; Estado passa a <code>concluída</code>.",
+          "Com a feature-tickets instalada: <code>indice.sh</code> regenera o INDEX.md.",
+          "PR abre com o link da wiki e o veredito do 06 — nunca antes."],
+    log: [["c", "bash {skills}/feature-tickets/scripts/indice.sh"], ["g", "wikis/specs/INDEX.md atualizado"], ["c", "gh pr create"]],
+    files: { "03": "upd", index: "upd" }, estado: "concluída — 2026-…", pr: true }),
+
+  rules: () => ({ st: "s12", sk: "r2r", who: ["Sessão principal", { usr: "você aprova" }], t: "Candidatos a rule de projeto",
+    pts: ["A requirement-to-rule é a dona do step: coleta no 01, 02, 03 e 04 e apresenta no máximo 3 candidatos.",
+          "4 gates: durável · escopável por glob · não-inferível (3 irmãos lidos) · não-redundante (índice, linters, <code>search-docs</code>, testes).",
+          "Rule mecânica ganha teste <code>arch()</code> gerado e provado.",
+          "Um único prompt de aprovação → <code>record-rule</code> → <code>.ai/rules/index.md</code> → commit na branch do PR, com uma linha na descrição."],
+    log: [["o", "## Candidatos a Rule"], ["g", "apresentados 2 · gravados 1 · recusados 1 · descartados no gate 3 · poda 0"]],
+    files: { rules: "new", "03": "upd" } }),
+
+  fim: (txt) => ({ fim: true, title: "Fim do cenário", text: txt, d: 4200 }),
+};
+
+// avanço rápido: marca vários steps como feitos num quadro e acende os artefatos que eles produzem
+const PRODUZ = { s3: ["glos"], s4: ["00", "01", "02", "03"], s7: ["04", "05"], imp: ["code"] };
+const ESTADO = [["s9", "em revisão"], ["imp", "em implementação"], ["s4", "em planejamento"]];
+function ff(stations, txt) {
+  const files = {};
+  stations.forEach(s => (PRODUZ[s] || []).forEach(f => { files[f] = "on"; }));
+  const e = ESTADO.find(([s]) => stations.includes(s));
+  const b = { ff: true, st: stations[stations.length - 1], done: stations, sk: "fw", who: ["Sessão principal"], t: "Como no fluxo completo",
+    pts: [txt, "Steps: " + stations.map(s => STEP[s].t + (STEP[s].cond ? " (não)" : "")).join(" · ")], d: 3000, files };
+  if (e) b.estado = e[1];
+  // condicionais dentro de um avanço rápido não foram tomados neste cenário
+  const marks = {}; stations.filter(s => STEP[s].cond).forEach(s => { marks[s] = "skip"; });
+  if (Object.keys(marks).length) b.marks = marks;
+  return b;
+}
+
+/* ---------- cenários ---------- */
+const CENARIOS = [
+  { id: "completo", n: "Ponta a ponta", beats: [
+    B.intro("Cenário 1 · fluxo principal", "Feature nova que cabe numa sessão",
+      "Do pedido do solicitante ao PR com veredito. É o caminho padrão: sem tickets (a feature-tickets fica de fora) e sem roteiro manual.",
+      ["feature-wiki", "feature-test-design", "feature-quality-gate", "requirement-to-rule"]),
+    B.triagemSim(), B.req(), B.branch(), B.nome(), B.pesquisa(), B.wiki(), B.revisao(), B.ponytail(), B.testes(),
+    B.semTickets(), B.impl(), B.diff(), B.reconc(), B.semRoteiro(),
+    B.gate("APROVADO COM DÉBITO", "warn"), B.pr(), B.rules(),
+    B.fim("Ordem dura: 9 → 10 → 08 (se sim) → 11 → PR → 12. A wiki inteira fica no PR."),
+  ]},
+
+  { id: "roteiro", n: "Roteiro manual (08)", beats: [
+    B.intro("Cenário 2 · variação", "Com roteiro de teste manual",
+      "Para homologação, revisão humana ou operação. A decisão nasce no step 4, o 08 nasce depois do step 10 e o gate o audita na L8.",
+      ["decisão no step 4", "08 depois do 10", "L8 do gate"]),
+    ff(["tri", "s0", "s1", "s2", "s3"], "Triagem, requisito, branch, nome e pesquisa seguem iguais ao fluxo completo."),
+    { st: "s4", sk: "fw", who: ["Sessão principal", { usr: "você · desenvolvedor" }], t: "Step 4: a pergunta do roteiro",
+      pts: ["Pergunta da raia desenho, <b>não bloqueante</b>: não segura o Entendimento confirmado.",
+            "Fica <b>só no 03</b>, em Auditoria Pré-Implementação — nunca no 00, no 01 ou no 02.",
+            "Sem resposta até o fim do step 4: <code>não — sem resposta a Qn</code>."],
+      card: { type: "q", head: "❓ Q2 · raia: desenho · afeta: — · depende de: —", q: "Quer um roteiro de teste manual para a homologação?", rec: "➡️ Recomendação: sim — o cliente homologa o checkout." },
+      log: [["g", "Roteiro manual: sim — 2026-… — fonte: resposta a Q2 — homologação do cliente"]],
+      files: { "00": "new", "01": "new", "02": "new", "03": "new" }, estado: "em planejamento" },
+    ff(["s5", "s6", "s7", "s8", "imp", "s9"], "Revisão profunda, Ponytail, casos de teste, implementação e revisão do diff, como no completo."),
+    B.reconc(false),
+    { st: "rm", sk: "fw", who: ["Sessão principal"], t: "Gerar o 08-roteiro-teste-manual.md",
+      pts: ["Escrito em linha sobre o diff <b>já revisado e reconciliado</b>.",
+            "Regra do oráculo: o esperado vem do CT/CT-B/RQ/P-nn citado; o código só diz como chegar lá.",
+            "Esperado que só existe no código é achado: roteia como no step 9 e repete o step 10."],
+      log: [["c", "bash {skills}/feature-wiki/scripts/roteiro-manual.sh {wiki}"], ["g", "exit 0 — colado na Verificação Final"]],
+      files: { "08": "new", "03": "upd" }, marks: { rm: "done" } },
+    B.gate("APROVADO COM DÉBITO", "warn", ["<b>L8</b>: confere o 08 e executa só os RM não destrutivos no app local servido."]),
+    { st: "s11", sk: "fw", who: ["Sessão principal"], t: "Pedido tardio de roteiro",
+      card: { type: "tbl", rows: [["Antes do step 10", "só atualiza a decisão no 03; o 08 sai na etapa normal"], ["Depois do step 10", "gera na hora, com o mesmo contrato"], ["Depois do step 11", "cabeçalho: “não auditado pelo quality gate (gerado depois do ciclo N)”"]] } },
+    B.pr(), B.rules(),
+    B.fim("O 08 nunca substitui Pest, CT-B ou o gate. Ele é um caminho para pessoas reproduzirem o valor."),
+  ]},
+
+  { id: "tickets", n: "Feature grande → tickets", beats: [
+    B.intro("Cenário 3 · variação", "O plano não cabe numa sessão",
+      "O step 8 detecta o sinal e sugere a feature-tickets. Só o usuário a invoca. Cada ticket roda numa sessão nova, ou num construtor que recebe só a fatia.",
+      ["step 8", "/feature-tickets", "07-tickets/", "INDEX.md"]),
+    ff(["tri", "s0", "s1", "s2", "s3", "s4", "s5", "s6", "s7"], "Do requisito ao 04: igual ao completo. A wiki é escrita inteira antes de fatiar."),
+    { st: "s8", sk: "fw", who: ["Sessão principal"], t: "Step 8: sinal de tamanho",
+      pts: ["22 RQ vigentes e 71 CT — acima do limiar (18 RQ ou 60 CT, hipótese a calibrar).",
+            "A sessão <b>sugere</b>, com o sinal e a recomendação. Não invoca sozinha."],
+      card: { type: "branch", html: "<code>disable-model-invocation: true</code> — quem digita <code>/feature-tickets {wiki}</code> é você." },
+      files: { "00": "new", "01": "new", "02": "new", "03": "new", "04": "new", "05": "new" }, estado: "em planejamento" },
+    { st: "s8", sk: "ft", who: [{ usr: "você digita /feature-tickets" }], t: "Fatiar: ler, cortar, prefactoring",
+      pts: ["Lê o 00, partes do 01, o 02, o Mapa de Regras e as Costuras do 04.",
+            "Cabe numa sessão? Diz isso e para. Não cabe? Segue.",
+            "Preparo sem comportamento vira <code>00-prefactor-{slug}.md</code>: sem RQ, sem CT novo."] },
+    { st: "s8", sk: "ft", who: ["Sessão principal", { usr: "você · quiz" }], t: "Fatias verticais e quiz",
+      pts: ["Unidade: RQ e P-nn que se demonstram juntos. CT vai para o ticket que completa as origens.",
+            "Bloqueador sempre com número menor; ciclo = fatia mal cortada."],
+      card: { type: "q", head: "❓ Q9 · raia: desenho · afeta: RQ-07, RQ-08 · depende de: —", q: "Fundir “validade” e “limite de uso” num ticket só?", rec: "➡️ Recomendação: fundir — só se demonstram juntos no checkout." } },
+    { st: "s8", sk: "ft", who: ["Sessão principal"], t: "Gravar tickets e quadro",
+      log: [["o", "07-tickets/01-aplicar-cupom.md · 02-validade-e-limite.md · 03-relatorio.md"], ["c", "bash {skills}/feature-tickets/scripts/indice.sh --check {wiki}"], ["g", "(silêncio)"], ["c", "bash {skills}/feature-tickets/scripts/indice.sh"], ["g", "07-tickets/README.md e wikis/specs/INDEX.md gravados"]],
+      files: { "07": "new", t1: "new", index: "new", "03": "upd" }, marks: { s8: "done" } },
+    { st: "imp", sk: "ft", who: [{ usr: "sessão nova: /feature-tickets {wiki} 01" }, { sub: "construtor · só a fatia" }], t: "Um ticket por sessão (ou construtor com a fatia)",
+      pts: ["Cegueira de fatia: o ticket, o 00, o 02, os passos do 01 que ele aponta e os CT dele.",
+            "Durante a execução, nunca os outros tickets nem a conversa; o 03 só é aberto no fechamento.",
+            "CT do ticket verdes e suíte sem falha nova: <code>em revisão</code>. Só com a sua aprovação: <code>concluído</code>."],
+      files: { code: "new", t1: "upd", "03": "upd", index: "upd" }, estado: "em implementação" },
+    { st: "s9", sk: "cr", who: ["Sessão principal", { sub: "fw-revisor-diff" }], t: "Todos concluídos → step 9 uma vez",
+      pts: ["A revisão do diff roda uma vez por feature, sobre a árvore final completa.",
+            "Achado novo sem RQ: ticket novo no fim da numeração."], estado: "em revisão", files: { code: "upd", "03": "upd" } },
+    { st: "s10", marks: { rm: "skip" }, sk: "fw", who: ["Sessão principal", { sub: "mecânico" }], t: "Reconciliar também os tickets",
+      log: [["c", "bash {skills}/feature-tickets/scripts/indice.sh --check {wiki}"], ["g", "exit 0"]], files: { t1: "upd", "03": "upd", "04": "upd" } },
+    B.gate("APROVADO COM DÉBITO", "warn", ["A Matriz de Rastreabilidade ganha a coluna <code>Ticket</code>."]),
+    B.pr(), B.rules(),
+    B.fim("O 08 opcional, se decidido, é um só por feature — depois do último ticket concluído."),
+  ]},
+
+  { id: "pergunta", n: "Requisito com lacuna", beats: [
+    B.intro("Cenário 4 · variação", "Pergunta aberta, bloqueio parcial e Adendo",
+      "O requisito não diz tudo. A pergunta vai ao solicitante; só o recorte dependente fica bloqueado. Quando a resposta chega, entra como Adendo — nunca direto no código.",
+      ["raia requisito", "RQ aberta — Qn", "Adendo N"]),
+    { st: "s0", done: ["tri"], sk: "fw", who: ["Sessão principal"], t: "Sem requisito, a esteira para",
+      pts: ["Só “implementa X”, sem o pedido original: falta a linha de base — a sessão para e pede o requisito.",
+            "Fonte verbal é de baixa fidelidade e pede confirmação. Documento longo: trechos normativos literais.",
+            "Requisito vago não é “melhorado”: cada ambiguidade vira pergunta com recomendação."] },
+    ff(["tri", "s0", "s1", "s2", "s3"], "Com o requisito em mãos, captura e pesquisa seguem como no fluxo completo."),
+    { st: "s4", sk: "fw", who: ["Sessão principal", { usr: "solicitante" }], t: "A lacuna vira pergunta, não premissa",
+      card: { type: "q", head: "❓ Q3 · raia: requisito · afeta: RQ-05 · depende de: —", q: "Cupom pode ser usado por cliente com pedido em atraso?", rec: "➡️ Recomendação: não — a opção que falha fechado." },
+      pts: ["Vai para <code>## Perguntas ao Solicitante</code> do 00. O dev não responde pelo solicitante.",
+            "<code>RQ-05</code> fica <code>aberta — Q3</code>; o passo do 01 leva <code>Bloqueado por: RQ-05 (aberta — Q3)</code>.",
+            "Enquanto espera, o trabalho independente segue."],
+      files: { "00": "new", "01": "new", "02": "new", "03": "new" }, estado: "em planejamento" },
+    ff(["s5", "s6"], "Revisão profunda e Ponytail."),
+    { st: "s7", sk: "ftd", who: ["Sessão principal", { sub: "feature-test-design" }], t: "RQ aberta não gera cenário",
+      log: [["o", "## Índice de Cenários"], ["y", "RQ-05 — aberta (Q3), sem cenário até a resposta"]],
+      pts: ["É a forma esperada, não achado. Pergunta devolvida pelo sub-agente vem como <code>Q?1</code>; a sessão renumera."],
+      files: { "04": "new", "03": "upd" } },
+    { st: "imp", sk: "fw", who: ["Sessão principal", { usr: "solicitante responde" }], t: "Resposta chega: Adendo ao 00",
+      pts: ["<code>## Adendo 1 — data</code>: fonte, texto verbatim e RQ novos continuando a numeração.",
+            "Q3 passa a <code>respondida no Adendo 1</code>; RQ-05 fecha ou é substituída.",
+            "O 04 re-deriva o recorte; o passo desbloqueia. Pedido novo no meio da implementação segue o mesmo caminho."],
+      files: { "00": "upd", "01": "upd", "04": "upd", code: "new", "03": "upd" }, estado: "em implementação" },
+    ff(["s8", "s9", "s10", "rm"], "Tickets (não), revisão do diff, reconciliação e roteiro (não)."),
+    { st: "s11", sk: "fqg", who: ["Sessão principal", { sub: "fw-qa-gate" }], t: "O gate lê o estado das perguntas",
+      card: { type: "tbl", rows: [["RQ aberta e nada a implementa", "<b>APROVADO COM DÉBITO</b> — teto"], ["RQ aberta implementada por passo não bloqueado ou por código", "<b>REPROVADO → especificação</b>: o dev respondeu pelo solicitante"], ["Tudo respondido via Adendo", "segue o perfil normal"]] },
+      files: { "06": "new", "03": "upd" } },
+    B.pr(), B.rules(),
+    B.fim("Achado confirmado sem RQ vira P-nn; violação de RQ existente mantém a origem RQ. Adendo é só o que o solicitante pediu ou respondeu."),
+  ]},
+
+  { id: "reprovado", n: "Gate reprova", beats: [
+    B.intro("Cenário 5 · variação", "O quality gate reprova e o loop volta",
+      "Quem julga não conserta. O gate roteia cada achado a um destino; a sessão corrige e roda um novo ciclo — no máximo 3.",
+      ["5 destinos", "teste primeiro", "teto de 3 ciclos"]),
+    ff(["tri", "s0", "s1", "s2", "s3", "s4", "s5", "s6", "s7", "s8", "imp", "s9", "s10", "rm"], "Até o step 10, igual ao fluxo completo."),
+    { st: "s11", sk: "fqg", who: ["Sessão principal", { sub: "fw-qa-gate" }], t: "Ciclo 1: achado Major",
+      card: { type: "v", v: "REPROVADO → teste", tone: "bad", html: "Cupom esgotado ainda é aceito em pedido concorrente — nenhum CT cobria." },
+      pts: ["Prioridade quando há vários: especificação &gt; teste &gt; implementação."],
+      files: { "06": "new", "03": "upd" } },
+    { st: "s11", sk: "fqg", who: ["Sessão principal"], t: "Os destinos do achado",
+      card: { type: "tbl", rows: [["1 · especificação", "volta ao step 4: corrige 00/01/02; re-deriva no step 7"], ["2 · implementação", "volta ao passo do PRD; corrige o código, não o plano"], ["3 · teste", "feature-test-design: CT que <b>falha primeiro</b>, depois a correção"], ["4 · ambiente", "nota no 03; não reprova"], ["5 · expectativa errada", "fecha com o porquê"]] } },
+    { st: "s7", sk: "ftd", who: ["Sessão principal", { sub: "feature-test-design" }], t: "Destino 3: o CT que falha primeiro",
+      pts: ["O achado entra como insumo da derivação: novo CT no 04.", "Corrigir antes do teste destrói a prova."],
+      log: [["c", "vendor/bin/pest --filter=CT-31"], ["r", "FAILED  cupom esgotado aceito em concorrência"]],
+      files: { "04": "upd" }, marks: { s7: "loop" } },
+    { st: "imp", sk: "fw", who: ["Sessão principal", { sub: "construtor" }], t: "Correção e suíte verde",
+      log: [["c", "vendor/bin/pest --tia"], ["g", "Tests: 31 passed"]], files: { code: "upd", "03": "upd" }, marks: { imp: "loop" } },
+    { st: "s10", sk: "fw", who: ["Sessão principal", { sub: "mecânico" }], t: "Mudou código: repetir a reconciliação",
+      pts: ["Linha citada, ID de CT e frase de doc mudaram — o step 10 roda de novo antes do ciclo 2."],
+      files: { "01": "upd", "04": "upd", "03": "upd" }, marks: { s10: "loop" } },
+    { st: "s11", sk: "fqg", who: ["Sessão principal", { sub: "fw-qa-gate" }], t: "Ciclo 2",
+      card: { type: "v", v: "APROVADO COM DÉBITO", tone: "warn", html: "Sem Blocker nem Major. Estourar 3 ciclos escala a você com o que ficou aberto." },
+      files: { "06": "upd", "03": "upd" } },
+    B.pr(), B.rules(),
+    B.fim("APROVADO puro exige as 12 dimensões verificadas — só alcançável no perfil Completo."),
+  ]},
+
+  { id: "refatoracao", n: "Refatoração larga", beats: [
+    B.intro("Cenário 6 · variação", "Refatoração larga: expand, migrate, contract",
+      "Renomear coluna ou retipar símbolo compartilhado invoca a wiki, com Natureza refatoração. O step 8 sugere fatiar em três tipos de ticket.",
+      ["Natureza: refatoração", "expand–contract", "regressão J"]),
+    { st: "tri", sk: "fw", who: ["Sessão principal"], t: "Triagem: refatoração larga invoca a wiki",
+      pts: ["Refatoração pequena, coberta por teste verde: sem wiki.", "Larga (migration, model, factories, telas e testes): wiki com <code>## Natureza da Wiki: refatoração</code>."],
+      card: { type: "branch", html: "Ex.: renomear <code>clientes.nome</code> para <code>razao_social</code>." } },
+    ff(["s0", "s1", "s2", "s3", "s4", "s5", "s6", "s7"], "Wiki completa até o 04, como no fluxo principal."),
+    { st: "s8", sk: "ft", who: [{ usr: "você digita /feature-tickets" }], t: "Tickets expand → migrate → contract",
+      card: { type: "tbl", rows: [["expand", "coluna nova anulável e preenchida + escrita dupla; nenhum leitor muda"], ["migrate (lotes)", "cada lote move um grupo de leitores; suíte do CI verde entre lotes"], ["contract", "desliga a escrita dupla e remove o antigo; os RQ ficam aqui"]] },
+      files: { "07": "new", t1: "new", index: "new", "03": "upd" }, marks: { s8: "done" } },
+    { st: "imp", sk: "ft", who: [{ usr: "uma sessão por ticket" }], t: "Lote a lote", files: { code: "new", t1: "upd", index: "upd" }, estado: "em implementação",
+      pts: ["Update em massa não dispara <code>saving</code>: armadilha documentada na referência expand–contract."] },
+    ff(["s9", "s10", "rm"], "Revisão do diff, reconciliação e roteiro (não)."),
+    B.gate("APROVADO COM DÉBITO", "warn", ["<b>Dimensão J</b> obrigatória: regressão contra os CT das features que consomem o símbolo. Refatoração não pula o gate."], "pelos três fatores — natureza, Superfície de UI e criticidade"),
+    B.pr(), B.rules(),
+    B.fim("Os RQ da refatoração viram verdade só no contract; expand e migrate provam a transição."),
+  ]},
+
+  { id: "triagem", n: "Triagem e bug fix", beats: [
+    B.intro("Cenário 7 · variação", "Precisa de wiki? Nem todo pedido entra na esteira",
+      "A primeira decisão é se a feature-wiki deve ser invocada. Bug fix entra quando traz lógica nova; o resto segue sem wiki.",
+      ["quando não invocar", "bug com lógica nova", "regressão de bug"]),
+    { st: "tri", sk: "fw", who: ["Sessão principal"], t: "Sem wiki",
+      card: { type: "tbl", rows: [["Typo, label, mensagem", "sem wiki"], ["Config simples, CSS isolado, 1–2 linhas <i>sem nova lógica</i>", "sem wiki"], ["Refatoração pequena com teste verde", "sem wiki"], ["Bump sem mudança de API", "sem wiki"], ["Seeder ou migration isolada <i>sem lógica de negócio</i>", "sem wiki"]] } },
+    { st: "tri", sk: "fw", who: ["Sessão principal"], t: "Bug fix: depende do que o fix cria",
+      pts: ["Fix que introduz <b>nova regra, novo estado ou novo fluxo</b> → invocar a wiki, Natureza <code>correção</code>.",
+            "Para a regressão do bug, a feature-test-design também é invocável sozinha."],
+      card: { type: "branch", html: "Ex.: “cupom aplicado duas vezes” exige uma trava nova por pedido → <b>wiki</b>." } },
+    ff(["s0", "s1", "s2", "s3", "s4", "s5", "s6", "s7", "s8", "imp", "s9", "s10", "rm"], "Esteira completa, com o CT de regressão do bug derivado do requisito."),
+    B.gate("APROVADO COM DÉBITO", "warn", [], "<b>Mínimo</b> se <code>ajuste</code> sem UI em domínio comum; senão Padrão ou Completo"), B.pr(),
+    { st: "s12", sk: "r2r", who: ["Sessão principal", { usr: "você aprova" }], t: "Fora da esteira: requirement-to-rule avulsa",
+      pts: ["Sob pedido, a partir de um requisito solto: extrai frases com “sempre”, “nunca”, “deve”.", "Mesmos 4 gates e o mesmo prompt de aprovação."], files: { rules: "new" } },
+    B.fim("Critério: sem lógica de negócio nova, sem mudança de fluxo de dados e sem arquivo de código novo → sem wiki."),
+  ]},
+
+  { id: "retomada", n: "Wiki existente", beats: [
+    B.intro("Cenário 8 · variação", "A pasta da wiki já existe",
+      "Ao achar wikis/specs/{branch}/{feature}/, a skill pergunta o que fazer. Retomar lê o 03 e continua de onde parou.",
+      ["sobrescrever", "v2", "retomar", "Adendo"]),
+    ff(["tri", "s0", "s1", "s2", "s3"], "Captura e pesquisa."),
+    { st: "s4", sk: "fw", who: ["Sessão principal", { usr: "você escolhe" }], t: "Sobrescrever, incrementar ou retomar?",
+      card: { type: "tbl", rows: [["Retomar", "lê o 03-progresso.md e continua do último item"], ["Incrementar (v2)", "nova versão da wiki"], ["Sobrescrever", "backup manual por você antes; a skill não arquiva"], ["Wiki antiga sem 00", "pede o requisito original — nunca o reconstrói do PRD"], ["Nova branch ou novo PR", "wiki nova, Natureza <code>evolução</code>, apontando a ancestral — não é Adendo"]] },
+      files: { "00": "on", "01": "on", "02": "on", "03": "upd", "04": "on" }, estado: "em implementação" },
+    { st: "imp", done: ["s4", "s5", "s6", "s7", "s8"], marks: { s8: "skip" }, sk: "fw", who: ["Sessão principal"], t: "Retomar pela ordem de leitura",
+      pts: ["00 (o pedido) → 01 (o plano) → 04 → 05 → 02 → 03 (o que já foi feito).", "Pedido novo na mesma branch e no mesmo PR não é v2: é Adendo ao 00."],
+      files: { code: "upd", "03": "upd" } },
+    ff(["s9", "s10", "rm"], "Segue a esteira a partir do ponto registrado."),
+    B.gate("APROVADO COM DÉBITO", "warn"), B.pr(), B.rules(),
+    B.fim("O 03 é a memória entre sessões: Estado, Despachos e Verificação Final."),
+  ]},
+
+  { id: "degradado", n: "Host sem plugins", beats: [
+    B.intro("Cenário 9 · variação", "Degradação declarada, nunca silenciosa",
+      "O contrato vale em qualquer host. Recurso ausente vira limitação registrada no 03 — nunca prova de aprovação.",
+      ["Ponytail ausente", "skill ausente", "NÃO APLICÁVEL"]),
+    ff(["tri", "s0", "s1", "s2", "s3", "s4", "s5"], "Até a revisão profunda, igual."),
+    { st: "s6", sk: "fw", who: ["Sessão principal"], t: "Sem o plugin Ponytail",
+      pts: ["A sessão faz o passe de over-engineering à mão, com a escada de simplicidade."],
+      log: [["y", "Ponytail indisponível — passe manual"]], files: { "03": "upd", "01": "upd" } },
+    { st: "s7", sk: "fw", who: ["Sessão principal"], t: "Sem a feature-test-design",
+      pts: ["Declarar a degradação no 03 <b>antes</b> de escrever o 04 à mão.", "Sem o agente <code>fw-*</code>: usar a rota que o host tem e registrar em Despachos o modelo, o contexto e os controles efetivos."],
+      files: { "03": "upd", "04": "new" } },
+    ff(["s8", "imp", "s9", "s10", "rm"], "Implementação, revisão do diff e reconciliação."),
+    { st: "s11", sk: "fqg", who: ["Sessão principal"], t: "App não servido ou sem superfície validável",
+      card: { type: "tbl", rows: [["Sem app servido", "parte dinâmica não verificada → teto <b>APROVADO COM DÉBITO</b>"], ["Sem MCP", "usa o fallback; só o que ficar sem verificar limita o veredito"], ["Mesma sessão, sem sub-agente", "cabeçalho do 06: <code>Independência: mesma sessão</code>"], ["Nenhuma superfície validável", "06 mínimo com <b>NÃO APLICÁVEL</b>, escrito pelo orquestrador"], ["Sem a feature-quality-gate", "sem 06 com veredito, o PR não abre"]] },
+      files: { "06": "new", "03": "upd" } },
+    B.pr(),
+    { st: "s12", sk: "fw", who: ["Sessão principal"], t: "Sem a requirement-to-rule",
+      pts: ["A linha de Candidatos a Rule diz isso; a decisão continua na ADR do 02."], files: { "03": "upd" } },
+    B.fim("Prompt, read-only, hook heurístico ou git status não provam isolamento: o 03 registra as restrições efetivas."),
+  ]},
+];
+
+/* ---------- motor ---------- */
+const $ = (id) => document.getElementById(id);
+const params = new URLSearchParams(location.search);
+const REC = params.get("gravar") === "1";
+if (REC) document.body.classList.add("rec");
+
+let cen = CENARIOS.find(c => c.id === params.get("cenario")) || CENARIOS[0];
+let idx = 0, playing = false, t0 = 0, elapsed = 0, raf = 0;
+let vel = Math.min(3, Math.max(0.5, parseFloat(params.get("vel")) || 1));
+$("vel").value = String(vel);
+if (![...$("vel").options].some(o => o.value === String(vel))) { const o = new Option(vel + "×", String(vel)); $("vel").add(o); $("vel").value = String(vel); }
+
+function dur(b) {
+  if (b.d) return b.d;
+  const words = [b.t, ...(b.pts || []), ...(b.log || []).map(l => l[1]), b.card ? JSON.stringify(b.card) : ""].join(" ").replace(/<[^>]+>/g, "").split(/\s+/).length;
+  return Math.max(3600, Math.min(9000, 1800 + words * 115));
+}
+
+function stateAt(i) {
+  // st: estado de cada step no trilho. "after" guarda a marca que o step recebe ao deixar de ser o atual.
+  const st = {}, after = {}, files = {}, flash = {}; let estado = "—", pr = false;
+  for (let k = 0; k <= i; k++) {
+    const b = cen.beats[k];
+    Object.keys(st).forEach(s => { if (st[s] === "active") st[s] = after[s] || "done"; });
+    if (b.done) b.done.forEach(s => { if (!st[s]) st[s] = "done"; });
+    if (b.marks) Object.entries(b.marks).forEach(([s, m]) => { if (s === b.st) after[s] = m; else st[s] = m; });
+    if (b.st) st[b.st] = "active";
+    if (b.files) Object.entries(b.files).forEach(([f, m]) => { files[f] = true; if (k === i && m !== "on") flash[f] = m; });
+    if (b.estado) estado = b.estado;
+    if (b.pr) pr = true;
+  }
+  return { st, files, flash, estado, pr };
+}
+
+function el(tag, cls, html) { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
+
+function renderTabs() {
+  const nav = $("tabs"); nav.innerHTML = "";
+  CENARIOS.forEach((c, i) => {
+    const b = el("button", "tab", `<span class="n">${i + 1}</span>${c.n}`);
+    b.type = "button"; b.setAttribute("role", "tab"); b.setAttribute("aria-selected", c === cen);
+    b.onclick = () => { cen = c; go(0, true); renderTabs(); history.replaceState(null, "", "?cenario=" + c.id); };
+    nav.appendChild(b);
+  });
+}
+
+function renderRail(s) {
+  const ol = $("rail"); ol.innerHTML = "";
+  STEPS.forEach(x => {
+    const li = el("li", "st" + (x.cond ? " cond" : "") + (s.st[x.id] ? " " + s.st[x.id] : ""),
+      `<span class="num">${x.n}</span><span class="lbl">${x.t}${x.s ? `<em>${x.s}</em>` : ""}</span>`);
+    li.title = "Ir para " + x.t;
+    li.onclick = () => { const j = cen.beats.findIndex(b => b.st === x.id || (b.done && b.done.includes(x.id))); if (j >= 0) go(j, true); };
+    ol.appendChild(li);
+  });
+}
+
+function renderFiles(s) {
+  const draw = (list, ul) => {
+    ul.innerHTML = "";
+    list.forEach(f => {
+      const on = s.files[f.id];
+      if (f.ind && !on) return;
+      const fl = s.flash[f.id];
+      const li = el("li", "f" + (f.dir ? " dir" : "") + (f.ind ? " ind" : "") + (on ? " on" : "") + (fl ? " " + fl : ""),
+        `<span class="ic"></span><span>${f.t}</span>${fl ? `<span class="bd">${fl === "new" ? "novo" : "atualizado"}</span>` : ""}`);
+      li.dataset.tip = f.tip;
+      ul.appendChild(li);
+    });
+  };
+  draw(FILES, $("files")); draw(FILES2, $("files2"));
+  $("estado").textContent = s.estado;
+  const pr = $("pr"); pr.className = "pr" + (s.pr ? " open" : ""); pr.textContent = s.pr ? "PR aberto — com o link da wiki e o veredito do 06" : "PR: ainda não aberto";
+}
+
+function whoHtml(w) {
+  if (typeof w === "string") return `<span class="who">${w}</span>`;
+  if (w.sub) return `<span class="who sub">${w.sub}</span>`;
+  if (w.usr) return `<span class="who usr">${w.usr}</span>`;
+  return "";
+}
+
+function renderStage(b) {
+  const st = $("stage"); st.innerHTML = "";
+  if (b.intro || b.fim) {
+    const box = el("div", "intro");
+    box.appendChild(el("div", "kicker reveal", b.intro ? b.kicker : cen.n));
+    box.appendChild(el("h3", "reveal", b.intro ? b.title : b.title));
+    box.appendChild(el("p", "reveal", b.text));
+    if (b.chips) { const c = el("div", "chips reveal"); b.chips.forEach(x => c.appendChild(el("span", "chip", x))); box.appendChild(c); }
+    if (b.fim) {
+      const nx = CENARIOS[(CENARIOS.indexOf(cen) + 1) % CENARIOS.length];
+      const p = el("p", "reveal", `Próximo cenário: <b>${nx.n}</b>. Use as abas acima ou “Qual caminho é o meu?”.`);
+      box.appendChild(p);
+    }
+    [...box.children].forEach((c, i) => c.style.animationDelay = (i * 0.35) + "s");
+    st.appendChild(box); return;
+  }
+  const step = STEP[b.st]; const sk = SK[b.sk];
+  const head = el("div", "stage-head");
+  const crumbs = el("div", "crumbs");
+  crumbs.appendChild(el("span", "skill", sk.n)).style.background = sk.c;
+  (b.who || []).forEach(w => crumbs.insertAdjacentHTML("beforeend", whoHtml(w)));
+  head.appendChild(crumbs);
+  const pre = b.ff ? "⏩" : step.n === "▶" || step.n === "?" ? "" : step.id === "rm" ? "08 ·" : "Step " + step.n + " ·";
+  head.appendChild(el("h2", null, `<span class="sn">${pre}</span>${b.t}`));
+  st.appendChild(head);
+  const body = el("div", "stage-body");
+  let delay = 0.15; const nxt = () => (delay += 0.42) + "s";
+  if (b.pts) { const ul = el("ul", "points"); b.pts.forEach(p => { const li = el("li", "reveal", p); li.style.animationDelay = nxt(); ul.appendChild(li); }); body.appendChild(ul); }
+  if (b.card) {
+    const c = b.card; let n;
+    if (c.type === "q") n = el("div", "card q", `<div class="qh">${c.head}</div><div>${c.q}</div><div class="rec">${c.rec}</div>`);
+    else if (c.type === "v") n = el("div", "card v", `<span class="vv ${c.tone}">${c.v}</span><span>${c.html || ""}</span>`);
+    else if (c.type === "branch") n = el("div", "card branch", c.html);
+    else if (c.type === "tbl") n = el("div", "card tbl", "<table>" + c.rows.map(r => `<tr><td><b>${r[0]}</b></td><td>${r[1]}</td></tr>`).join("") + "</table>");
+    n.classList.add("reveal"); n.style.animationDelay = nxt(); body.appendChild(n);
+  }
+  if (b.log) {
+    const t = el("div", "term reveal"); t.style.animationDelay = nxt();
+    b.log.forEach(([k, txt], i) => { const d = el("div", k + " reveal"); d.textContent = txt; d.style.animationDelay = (delay + 0.25 + i * 0.32) + "s"; t.appendChild(d); });
+    body.appendChild(t);
+  }
+  st.appendChild(body);
+}
+
+function renderBar() {
+  const bar = $("bar"); bar.innerHTML = "";
+  cen.beats.forEach((b, i) => {
+    const s = el("div", "seg" + (i < idx ? " past" : i === idx ? " cur" : ""));
+    s.title = b.intro ? "Abertura" : b.fim ? "Fim" : (STEP[b.st] ? STEP[b.st].t + " — " : "") + (b.t || "");
+    s.onclick = () => go(i, true);
+    bar.appendChild(s);
+  });
+  $("count").textContent = (idx + 1) + " / " + cen.beats.length;
+}
+
+function go(i, user) {
+  idx = Math.max(0, Math.min(cen.beats.length - 1, i));
+  elapsed = 0; t0 = performance.now();
+  const s = stateAt(idx);
+  renderRail(s); renderFiles(s); renderStage(cen.beats[idx]); renderBar();
+  if (user && !playing) progress(0);
+}
+
+function progress(p) { const c = document.querySelector(".seg.cur"); if (c) c.style.setProperty("--p", (p * 100).toFixed(1) + "%"); }
+
+function tick(now) {
+  if (!playing) return;
+  const d = dur(cen.beats[idx]) / vel;
+  const e = elapsed + (now - t0);
+  progress(Math.min(1, e / d));
+  if (e >= d) {
+    if (idx < cen.beats.length - 1) go(idx + 1);
+    else { setPlaying(false); window.__fim = true; return; }
+  }
+  raf = requestAnimationFrame(tick);
+}
+
+function setPlaying(p) {
+  if (p && idx === cen.beats.length - 1) go(0);
+  playing = p;
+  $("playIcon").innerHTML = p ? '<path d="M3 2h4v12H3zM9 2h4v12H9z"/>' : '<path d="M4 2l10 6-10 6z"/>';
+  if (p) { t0 = performance.now(); raf = requestAnimationFrame(tick); }
+  else { elapsed += performance.now() - t0; cancelAnimationFrame(raf); }
+}
+
+$("bPlay").onclick = () => setPlaying(!playing);
+$("bPrev").onclick = () => go(idx - 1, true);
+$("bNext").onclick = () => go(idx + 1, true);
+$("vel").onchange = (e) => { vel = parseFloat(e.target.value); };
+document.addEventListener("keydown", (e) => {
+  if (e.target.closest && e.target.closest("dialog, select")) return;
+  if (e.key === " ") { e.preventDefault(); setPlaying(!playing); }
+  if (e.key === "ArrowRight") go(idx + 1, true);
+  if (e.key === "ArrowLeft") go(idx - 1, true);
+});
+$("btnTema").onclick = () => {
+  const r = document.documentElement; const dark = r.dataset.theme ? r.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+  r.dataset.theme = dark ? "light" : "dark";
+  try { localStorage.setItem("fw-tema", r.dataset.theme); } catch (_) {}
+};
+try { const t = localStorage.getItem("fw-tema"); if (t && !REC) document.documentElement.dataset.theme = t; } catch (_) {}
+if (params.get("tema")) document.documentElement.dataset.theme = params.get("tema");
+
+/* ---------- triagem interativa ---------- */
+const TRIAGEM = [
+  { q: "O pedido adiciona lógica de negócio, altera fluxo de dados ou cria arquivo de código?",
+    o: [["Não — typo, CSS isolado, bump, seeder sem regra", { fim: "triagem" }], ["Sim", null]] },
+  { q: "É uma refatoração larga (renomear coluna, retipar símbolo compartilhado)?",
+    o: [["Sim", { fim: "refatoracao" }], ["Não", null]] },
+  { q: "Já existe a pasta da wiki desta feature na branch?",
+    o: [["Sim", { fim: "retomada" }], ["Não", null]] },
+  { q: "O requisito deixa comportamento em aberto (quem pode, o que acontece quando…)?",
+    o: [["Sim, há lacunas", { fim: "pergunta" }], ["Não, está claro", null]] },
+  { q: "Cabe numa sessão? (sinais: 18+ RQ, 60+ CT, sessão compactada, mais de 30 perguntas)",
+    o: [["Não cabe", { fim: "tickets" }], ["Cabe", null]] },
+  { q: "Alguém vai homologar ou operar a feature à mão?",
+    o: [["Sim — quero roteiro manual", { fim: "roteiro" }], ["Não", { fim: "completo" }]] },
+];
+function triagem(i) {
+  const body = $("dlgBody"); const q = TRIAGEM[i];
+  body.innerHTML = `<h3>Qual caminho é o meu?</h3><div class="mono" style="color:var(--faint);font-size:12px">pergunta ${i + 1} de ${TRIAGEM.length}</div><div class="qq">${q.q}</div>`;
+  const opts = el("div", "opts");
+  q.o.forEach(([label, res]) => { const b = el("button", null, label); b.type = "button"; b.onclick = () => res ? resultado(res.fim) : triagem(i + 1); opts.appendChild(b); });
+  body.appendChild(opts);
+  const foot = el("div", "foot"); const x = el("button", "toolbtn", "Fechar"); x.type = "button"; x.onclick = () => $("dlg").close(); foot.appendChild(el("span")); foot.appendChild(x); body.appendChild(foot);
+}
+function resultado(id) {
+  const c = CENARIOS.find(x => x.id === id); const intro = c.beats[0];
+  const body = $("dlgBody");
+  body.innerHTML = `<h3>Seu caminho: ${c.n}</h3><div class="res">${intro.text}</div>`;
+  const foot = el("div", "foot");
+  const a = el("button", "toolbtn", "Refazer"); a.type = "button"; a.onclick = () => triagem(0);
+  const b = el("button", "toolbtn", "Ver este cenário ▶"); b.type = "button"; b.style.background = "var(--red)"; b.style.color = "#fff"; b.style.borderColor = "var(--red)";
+  b.onclick = () => { $("dlg").close(); cen = c; renderTabs(); go(0, true); setPlaying(true); history.replaceState(null, "", "?cenario=" + c.id); };
+  foot.appendChild(a); foot.appendChild(b); body.appendChild(foot);
+}
+$("btnTriagem").onclick = () => { setPlaying(false); triagem(0); $("dlg").showModal(); };
+
+/* ---------- início ---------- */
+window.__cenarios = CENARIOS.map(c => ({ id: c.id, n: c.n, total: c.beats.reduce((a, b) => a + dur(b), 0) }));
+renderTabs(); go(0);
+if (params.get("autoplay") === "1" || REC) setTimeout(() => setPlaying(true), REC ? 400 : 200);
+</script>
+</body>
+</html>
